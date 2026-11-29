@@ -15,6 +15,7 @@ Trước khi code, mình đã trả lời: ai dùng, giải quyết việc gì, 
 | Danh sách màn hình, URL và trạng thái giao diện | Mục 6 |
 | 10 yêu cầu phi chức năng NFR và cách đo | Mục 7 |
 | Sơ đồ triển khai, module, auth và luồng sửa task | Mục 8 |
+| Bộ công cụ build/router/API/form/test đã được người học chốt | Mục 8.5 |
 | 10 quyết định D và đánh đổi | Mục 9 |
 | Kế hoạch chọn lọc code Notes API | Mục 10 |
 | 14 kịch bản nghiệm thu AC | Mục 11 |

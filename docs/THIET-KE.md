@@ -1,6 +1,6 @@
 # TeamBoard — đặc tả và thiết kế ban đầu
 
-Phiên bản 1.0 — 2026-11-29. Đầu ra chặng 1 của bài 15.
+Phiên bản 1.1 — 2026-11-29. Đầu ra chặng 1 của bài 15. Bản 1.1 bổ sung bộ công cụ được người học chốt tại mục 8.5.
 
 Người học đã giao AI hoàn thiện chặng 1 và chọn phương án để tập trung thực hành fullstack. Đây là thiết kế cơ sở do AI chọn trong phạm vi đó, có thể điều chỉnh khi có bằng chứng mới; không có nghĩa người học đã tự xác nhận từng chi tiết. Tài liệu đã hoàn thành; ứng dụng chưa được triển khai hoặc kiểm chứng.
 
@@ -38,6 +38,8 @@ MVP là bản nhỏ nhất dùng được trọn luồng làm việc nhóm, khô
 | Quyền/lỗi | Backend kiểm quyền, frontend phản ánh quyền; phân biệt validation, mất phiên, mất mạng, xung đột |
 
 Sau MVP: Kanban kéo thả/thứ tự tùy chỉnh, bình luận/Markdown, file, thông báo, realtime, worker/outbox, Redis/cache, tối ưu tải, Google, quên mật khẩu/email thật. Các chặng sau gia cố phần đã bắt đầu trong MVP.
+
+Phân biệt: cache dữ liệu API ở frontend bằng TanStack Query đã thuộc stack MVP và sẽ làm khi nối frontend–backend ở chặng 4. “Redis/cache” để sau ở đây là cache phía server hoặc bộ đếm dùng chung. Chưa chọn Redis, SSE hay WebSocket làm dependency bắt buộc; realtime thiết kế ở chặng 9, cache server cân nhắc theo số đo ở chặng 10. Việc trì hoãn các phần đó không cản hoàn thành chặng 1.
 
 Ngoài phạm vi hiện tại: thanh toán, chat, subtasks, phụ thuộc task, role tùy biến, project riêng tư, hard delete, xóa tài khoản qua UI, admin toàn hệ thống, microservices/Kubernetes. Không cần dịch vụ có phí hoặc VPS public để hoàn thành lab.
 
@@ -218,7 +220,7 @@ Chưa tạo code. Khi khởi tạo dùng npm workspaces, một lockfile. Trướ
 - Một backend chia module: route/controller dịch HTTP, service chứa nghiệp vụ/transaction, repository truy vấn theo workspace, schema kiểm dữ liệu.
 - Auth quản lý tài khoản/phiên; workspaces quản lý nhóm/chủ sở hữu; memberships quản lý role/lời mời; projects/tasks quản lý công việc.
 - PostgreSQL là database duy nhất, Drizzle và migration SQL được review. Không duy trì hai schema SQLite/Postgres.
-- Frontend React/TypeScript/Tailwind; router/cache/form/test và phiên bản cụ thể chọn/kiểm tra tương thích khi khởi tạo.
+- Frontend React/TypeScript/Tailwind; bộ công cụ build/router/cache/form/test đã chốt tại mục 8.5. Phiên bản cụ thể kiểm tra tương thích khi khởi tạo.
 - Contracts dùng chung không đưa DB, hash, config hoặc bí mật backend vào frontend.
 
 ### 8.3. Thiết kế phiên trình duyệt
@@ -244,6 +246,43 @@ Auth/CSRF cơ bản đi cùng luồng cookie đầu tiên. Chặng 5 gia cố v�
 5. UI dùng dữ liệu server, cập nhật cache đúng nhóm; lỗi giữ form và hiển thị cách xử lý.
 
 Nhận lời mời, chuyển owner, gỡ membership/bỏ assignee phải transaction cùng kết nối. Constraint/khóa/cập nhật có điều kiện bảo vệ cạnh tranh, không chỉ SELECT rồi tin dữ liệu cũ.
+
+### 8.5. Technology stack đã chốt
+
+Người học đã chấp nhận bộ công cụ sau trong cuộc trao đổi ngày 2026-11-29. Đây là quyết định lựa chọn công cụ; chưa cài dependency hoặc xác minh tích hợp thực tế. Đến phần nào sẽ giải thích và thực hành phần đó, không yêu cầu học thuộc trước toàn bộ thư viện.
+
+| Phần | Công cụ | Vai trò / lý do chọn |
+|---|---|---|
+| Frontend | React + TypeScript | Giao diện theo component và kiểm tra kiểu khi phát triển |
+| CSS | Tailwind CSS | Styling và responsive theo nền tảng người học đã có |
+| Frontend dev/build | Vite, template React + TypeScript | Dev server và tạo frontend build để proxy phục vụ |
+| Điều hướng | React Router, Declarative mode | BrowserRouter/Routes/Route cho URL và màn hình; dữ liệu API do TanStack Query quản lý |
+| Dữ liệu API/cache | TanStack Query | Query/mutation, loading/error, cache và invalidation sau thay đổi |
+| HTTP client | fetch qua wrapper dùng chung | Cookie, CSRF header, timeout/hủy request, chuẩn hóa lỗi HTTP; không cần thêm Axios ban đầu |
+| Form | React Hook Form | Giá trị field, lỗi, trạng thái gửi, hỗ trợ giữ nội dung khi backend từ chối |
+| Validation | Zod + @hookform/resolvers | zodResolver nối schema với form; backend vẫn validate độc lập |
+| Backend | Node.js + Express + TypeScript | API và module nghiệp vụ |
+| Backend dev/build | tsx / tsc | Chạy TypeScript khi dev / biên dịch JavaScript khi build |
+| Database | PostgreSQL | Dữ liệu dùng chung, ràng buộc và transaction |
+| Truy vấn/migration | Drizzle ORM + Drizzle Kit; pg | ORM, sinh migration để review SQL và kết nối PostgreSQL |
+| Unit/integration test | Vitest | Test logic, nghiệp vụ, repository và HTTP API; backend chạy môi trường Node |
+| Component test | React Testing Library + user-event + jsdom, chạy bằng Vitest | Test nhập liệu/click/hiển thị lỗi theo hành vi người dùng |
+| E2E test | Playwright | Test browser thật xuyên frontend → backend → database |
+| Workspace | npm workspaces | Quản lý apps/web, apps/api và packages/contracts với một lockfile |
+| Proxy/đóng gói | Caddy + Docker + Docker Compose | Frontend/API cùng origin, HTTPS và stack triển khai Kali |
+
+Quy ước triển khai đi kèm:
+
+- React Router làm điều hướng; không dùng thêm cơ chế loader để quản lý trùng cùng dữ liệu đã giao TanStack Query ở MVP.
+- Query key có workspaceId và tham số danh sách liên quan. Logout/đổi tài khoản phải xóa cache riêng tư. React state giữ trạng thái UI cục bộ; chưa cần Redux.
+- fetch wrapper phải kiểm response.ok vì HTTP 4xx/5xx không tự làm fetch ném lỗi. Không retry mutation tùy ý; 401/403/validation cần xử lý theo loại lỗi.
+- React Hook Form/Zod chỉ hỗ trợ nhập liệu frontend; lỗi quyền, xung đột và nghiệp vụ do backend quyết định. Contracts dùng chung chỉ chứa dữ liệu công khai, không phụ thuộc code server.
+- Frontend và backend có lệnh typecheck riêng bằng tsc --noEmit; chạy dev/build không thay thế bước kiểm tra kiểu này.
+- Integration backend dùng PostgreSQL test riêng và HTTP app thật khi phù hợp; component test dùng jsdom không thay thế kiểm tra cookie/CORS/CSRF trong trình duyệt thật bằng Playwright.
+- Thêm test cùng tính năng, không đợi chặng 11. Chặng 11 tổng hợp/gia cố test toàn luồng và gỡ lỗi.
+- Chốt phiên bản tương thích lúc khởi tạo, lưu package.json và package-lock.json; không mặc định lấy mọi bản latest không kiểm tra.
+
+Nguồn chính thức đã đối chiếu khi chọn: [Vite](https://vite.dev/guide/), [React Router](https://reactrouter.com/start/declarative/installation), [TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview), [React Hook Form resolvers](https://react-hook-form.com/integrations/resolvers), [Vitest](https://vitest.dev/guide/), [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/), [Playwright](https://playwright.dev/docs/intro).
 
 ## 9. Quyết định và đánh đổi
 
@@ -303,4 +342,4 @@ Chặng 1 đã có mục tiêu/phạm vi (1–2), luồng (3), nghiệp vụ (4)
 
 Chặng 2 biến chúng thành ERD, constraint/index, transaction/khóa owner và membership, version, session/CSRF, lời mời, hợp đồng API/lỗi, seed và migration. Đặc biệt kiểm cạnh tranh gỡ membership với tạo/giao task.
 
-Không có điểm thiếu ngăn bắt đầu chặng 2. Cố ý để sau: phiên bản/thư viện cụ thể, Git init sau kiểm repo cha, upload/realtime/email thật, số đo tải và xác minh email trước public. Thay đổi thiết kế phải cập nhật FR/D/AC liên quan và tiến độ.
+Không có điểm thiếu ngăn bắt đầu chặng 2. Bộ công cụ đã chốt tại mục 8.5; phiên bản cụ thể kiểm tra khi khởi tạo. Repository riêng đã được người học tạo và push tài liệu lên GitHub (xem TIEN-DO.md). Cố ý để sau: upload/realtime/email thật, số đo tải và xác minh email trước public. Thay đổi thiết kế phải cập nhật FR/D/AC liên quan và tiến độ.

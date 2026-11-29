@@ -6,7 +6,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 
 ## Các chặng
 
-- [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.0 đã hoàn thành; chưa triển khai sản phẩm).
+- [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
 - [ ] 2. Thiết kế dữ liệu và hợp đồng API.
 - [ ] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng.
 - [ ] 4. Kết nối dữ liệu frontend–backend.

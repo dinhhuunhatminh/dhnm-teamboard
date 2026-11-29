@@ -19,7 +19,9 @@
 ## Phạm vi dự án
 
 - TeamBoard nằm riêng cạnh notes-api. Giữ nguyên bài học, code và dữ liệu notes-api khi làm TeamBoard, trừ khi người dùng yêu cầu sửa chúng.
-- Thiết kế cơ sở: React/TypeScript/Tailwind, một backend Node/Express chia module, PostgreSQL/Drizzle, cookie session database với Origin/CSRF, Caddy cùng origin /api. Chưa chọn phiên bản/thư viện frontend chi tiết; kiểm tra tương thích khi khởi tạo.
+- Thiết kế cơ sở: React/TypeScript/Tailwind, một backend Node/Express chia module, PostgreSQL/Drizzle, cookie session database với Origin/CSRF, Caddy cùng origin /api.
+- Bộ công cụ người học đã chốt tại THIET-KE.md mục 8.5: Vite, React Router Declarative, TanStack Query + fetch wrapper, React Hook Form + Zod/resolvers, Vitest, React Testing Library/user-event/jsdom và Playwright; backend dev/build bằng tsx/tsc. Chỉ phiên bản còn cần kiểm tra tương thích khi khởi tạo; không hỏi lại lựa chọn đã chốt nếu không có lý do mới.
+- Người học muốn tự chạy lệnh Git và được giải thích. Hướng dẫn commit/push để người học thực hiện; không tự commit/push nếu chưa được yêu cầu.
 - Việc tái sử dụng code cần được đánh giá theo thiết kế mới, không sao chép toàn bộ Notes API mặc định.
 - Dùng dữ liệu giả khi học. Không ghi bí mật, token, mật khẩu hoặc dữ liệu cá nhân vào tài liệu/Git.
 

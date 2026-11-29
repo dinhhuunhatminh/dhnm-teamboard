@@ -7,7 +7,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 ## Các chặng
 
 - [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
-- [ ] 2. Thiết kế dữ liệu và hợp đồng API.
+- [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn cột/ràng buộc/index bảy bảng; tiếp theo transaction và API).
 - [ ] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng.
 - [ ] 4. Kết nối dữ liệu frontend–backend.
 - [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
@@ -30,7 +30,11 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 
 Hoàn thành chặng 1 khi có đặc tả ngắn, danh sách màn hình, sơ đồ hệ thống, ma trận quyền và các quyết định có lý do. Chưa yêu cầu ERD hoặc hợp đồng endpoint chi tiết ở chặng này.
 
-Đã hoàn thành ngày 2026-11-29 theo yêu cầu người học giao AI chuẩn bị toàn bộ. Đầu ra: [THIET-KE.md](THIET-KE.md), giải thích [CHANG-1.md](CHANG-1.md); bằng chứng kiểm tra tài liệu ghi ở [TIEN-DO.md](TIEN-DO.md). Chặng 2 chưa bắt đầu. Chi tiết sáu phần phía trên là cách tổ chức tài liệu, không yêu cầu người học làm lại các phần đã chuẩn bị.
+Đã hoàn thành ngày 2026-11-29 theo yêu cầu người học giao AI chuẩn bị toàn bộ. Đầu ra: [THIET-KE.md](THIET-KE.md), giải thích [CHANG-1.md](CHANG-1.md); bằng chứng kiểm tra tài liệu ghi ở [TIEN-DO.md](TIEN-DO.md). Chi tiết sáu phần phía trên là cách tổ chức tài liệu, không yêu cầu người học làm lại các phần đã chuẩn bị.
+
+## Chặng 2 — đang bắt đầu
+
+Đọc [CHANG-2.md](CHANG-2.md) và [DU-LIEU.md](DU-LIEU.md). Đã soạn phần 1–2B: bảy bảng/ERD và cột/ràng buộc/index cơ sở. Còn transaction/cạnh tranh, phiên/CSRF, API và kế hoạch seed/migration; chưa dựng database.
 
 ## Nguyên tắc xuyên suốt
 

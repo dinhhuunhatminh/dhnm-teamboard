@@ -9,6 +9,7 @@ Cập nhật: 2026-11-29 (giờ Việt Nam).
 - Ban đầu học từng phần; sau đó người học giao AI hoàn thiện toàn bộ chặng 1 và giải thích trong chat để tập trung thực hành fullstack. Không cần hỏi lại từng quyết định thiết kế thông thường trong phạm vi này.
 - Các phương án trong THIET-KE.md do AI chọn theo ủy quyền, không ghi nhận giả rằng người học đã tự xác nhận từng chi tiết.
 - Người học đã đọc tài liệu chặng 1 và chốt rõ bộ công cụ build/router/API/form/test; sẽ hỏi sâu khi triển khai tới từng phần. Muốn tự chạy Git và được giải thích lệnh.
+- Tiếp tục soạn tài liệu chi tiết, chat tóm tắt ngắn để người học đọc lướt và hỏi thêm khi cần. Báo mốc commit/push khi xong nhóm thay đổi có ý nghĩa; không tự chạy commit/push.
 
 ## Đã hoàn thành
 
@@ -41,8 +42,9 @@ Cập nhật: 2026-11-29 (giờ Việt Nam).
 
 ## Tiếp theo
 
-Chặng 2 chưa bắt đầu. Khi người học tiếp tục:
-1. Đọc AGENTS.md, THIET-KE.md và tiến độ.
-2. Thiết kế ERD/constraint/index cho tài khoản/phiên, workspace/membership/invitation, project/task.
-3. Thiết kế transaction và cạnh tranh owner/membership/assignee, version và hợp đồng API/lỗi.
-4. Giải thích từng phần, rồi mới khởi tạo ứng dụng khi tới bước triển khai phù hợp.
+Đã soạn DU-LIEU.md v0.3 mục 6–7 và CHANG-2.md phần 2A–2B: cột/kiểu/constraint/index cơ sở bảy bảng. Owner ở membership: partial unique tối đa một + transaction ứng dụng giữ ít nhất một, SQL trực tiếp có thể tạo 0. Task có workspace_id cùng FK ghép tới project và membership assignee; role vẫn kiểm nghiệp vụ. Invitation có status pending/accepted/revoked/expired và partial unique pending; thời gian trôi không tự đổi status. Đây là thiết kế chưa chạy, không phải schema đã kiểm chứng hoặc ghi nhận người học hiểu từng chi tiết.
+
+1. Báo mốc Git sau thiết kế bảy bảng để người học tự review/commit/push. Chưa ghi nhận commit/push mới nếu chưa có log xác nhận.
+2. Phần 3: hoàn thiện khóa/cạnh tranh owner/membership/assignee, version, invitation và phiên/CSRF; metadata CSRF chưa chốt.
+3. Sau đó hợp đồng API/lỗi, kế hoạch seed/migration và kiểm chứng. Chưa tạo API.md vì chưa tới phần hợp đồng.
+4. Chưa khởi tạo ứng dụng, cài dependency hoặc dựng database. Không đánh dấu hoàn thành chặng 2.

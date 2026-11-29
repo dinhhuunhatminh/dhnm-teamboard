@@ -4,6 +4,7 @@
 
 - Đọc `README.md`, `docs/TIEN-DO.md`, `docs/LO-TRINH.md` và `docs/THIET-KE.md` khi bắt đầu phiên mới.
 - Khi học chặng 1, đọc thêm `docs/CHANG-1.md`. Kiểm tra code và file thực tế trước khi kết luận tiến độ.
+- Chặng 2 đang bắt đầu: đọc `docs/CHANG-2.md` và `docs/DU-LIEU.md`. ERD logic chưa phải schema SQL hoàn chỉnh hoặc database đã triển khai.
 - Đây là dự án bài 15, tiếp nối dự án học backend ở `../notes-api/`. Các bài 0–14 và lộ trình cũ nằm ở đó; chỉ đọc phần cần tham khảo.
 
 ## Cách cộng tác và giảng bài
@@ -15,6 +16,7 @@
 - Chặng 1 hiện tập trung yêu cầu và thiết kế; chưa được yêu cầu dựng toàn bộ sản phẩm.
 - Người học đã giao AI hoàn thiện toàn bộ chặng 1 và giải thích trong chat để tập trung thực hành fullstack. Thiết kế cơ sở đã có trong THIET-KE.md; không yêu cầu xác nhận lại từng lựa chọn thông thường hoặc bắt làm lại chặng 1. Quyền này không tự mở rộng sang xây toàn bộ ứng dụng.
 - Cuối mỗi phần/buổi có thay đổi thực tế, cập nhật tiến độ và quyết định liên quan, ghi rõ việc tiếp theo.
+- Người học sẽ đọc lướt tài liệu và hỏi kỹ chỗ chưa hiểu. Tiếp tục viết tài liệu chi tiết, tóm tắt ngắn trong chat; báo mốc commit/push khi xong một nhóm thay đổi có ý nghĩa, không bắt dừng sau từng file. Người học vẫn tự chạy Git.
 
 ## Phạm vi dự án
 

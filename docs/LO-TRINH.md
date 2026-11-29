@@ -1,0 +1,37 @@
+# Lộ trình TeamBoard — bài 15
+
+Lộ trình chi tiết gốc: `../../notes-api/LO-TRINH.md`, mục bài 15. File này theo dõi riêng dự án TeamBoard.
+
+Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có bằng chứng phù hợp.
+
+## Các chặng
+
+- [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.0 đã hoàn thành; chưa triển khai sản phẩm).
+- [ ] 2. Thiết kế dữ liệu và hợp đồng API.
+- [ ] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng.
+- [ ] 4. Kết nối dữ liệu frontend–backend.
+- [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
+- [ ] 6. Nhóm, lời mời và phân quyền trong nghiệp vụ.
+- [ ] 7. Kanban, cập nhật đồng thời và tính nhất quán.
+- [ ] 8. Upload file và tích hợp ngoài.
+- [ ] 9. Thông báo, xử lý nền và realtime.
+- [ ] 10. Hiệu năng và system design khi có tải.
+- [ ] 11. Kiểm thử toàn luồng và gỡ lỗi có phương pháp.
+- [ ] 12. Đóng gói, triển khai và vận hành cả website.
+
+## Chặng 1 — chia thành các phần nhỏ
+
+1. Người dùng, vấn đề cần giải quyết và hành trình chính.
+2. Phạm vi bản đầu và quy tắc nghiệp vụ.
+3. Ma trận quyền, màn hình và các trạng thái chính.
+4. Yêu cầu phi chức năng, quy mô và giả định.
+5. Kiến trúc tổng thể, ranh giới module và kế hoạch tái sử dụng.
+6. Rà lại đặc tả, quyết định/đánh đổi và tiêu chí hoàn thành.
+
+Hoàn thành chặng 1 khi có đặc tả ngắn, danh sách màn hình, sơ đồ hệ thống, ma trận quyền và các quyết định có lý do. Chưa yêu cầu ERD hoặc hợp đồng endpoint chi tiết ở chặng này.
+
+Đã hoàn thành ngày 2026-11-29 theo yêu cầu người học giao AI chuẩn bị toàn bộ. Đầu ra: [THIET-KE.md](THIET-KE.md), giải thích [CHANG-1.md](CHANG-1.md); bằng chứng kiểm tra tài liệu ghi ở [TIEN-DO.md](TIEN-DO.md). Chặng 2 chưa bắt đầu. Chi tiết sáu phần phía trên là cách tổ chức tài liệu, không yêu cầu người học làm lại các phần đã chuẩn bị.
+
+## Nguyên tắc xuyên suốt
+
+Hoàn thành từng luồng UI → API → database → kiểm chứng rồi mới mở rộng. Mỗi chặng ghi lại vấn đề, lựa chọn, bằng chứng và giới hạn; không đánh dấu xong chỉ vì đã sinh code.

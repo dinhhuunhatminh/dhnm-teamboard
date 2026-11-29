@@ -1,0 +1,8 @@
+#File này giúp bỏ qua thư viện, bản build, log và cấu hình chứa bí mật. Tài liệu dự án vẫn được đưa lên.
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log

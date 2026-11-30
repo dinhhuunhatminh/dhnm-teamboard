@@ -7,7 +7,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 ## Các chặng
 
 - [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
-- [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn phần 1–4; tiếp theo seed/migration và kiểm chứng).
+- [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn thiết kế phần 1–5; thực hành schema/migration/seed và kiểm chứng còn chờ code).
 - [ ] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng.
 - [ ] 4. Kết nối dữ liệu frontend–backend.
 - [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
@@ -32,9 +32,9 @@ Hoàn thành chặng 1 khi có đặc tả ngắn, danh sách màn hình, sơ đ
 
 Đã hoàn thành ngày 2026-11-29 theo yêu cầu người học giao AI chuẩn bị toàn bộ. Đầu ra: [THIET-KE.md](THIET-KE.md), giải thích [CHANG-1.md](CHANG-1.md); bằng chứng kiểm tra tài liệu ghi ở [TIEN-DO.md](TIEN-DO.md). Chi tiết sáu phần phía trên là cách tổ chức tài liệu, không yêu cầu người học làm lại các phần đã chuẩn bị.
 
-## Chặng 2 — đang bắt đầu
+## Chặng 2 — thiết kế xong, còn thực hành
 
-Đọc [CHANG-2.md](CHANG-2.md), [DU-LIEU.md](DU-LIEU.md), [TRANSACTION.md](TRANSACTION.md) và [API.md](API.md). Người học đã đọc và coi phần 3 hoàn tất. Đã soạn phần 4 hợp đồng API; còn phần 5 seed/migration và kế hoạch kiểm chứng. Chưa dựng database hoặc API thật.
+Đọc [CHANG-2.md](CHANG-2.md), [DU-LIEU.md](DU-LIEU.md), [TRANSACTION.md](TRANSACTION.md), [API.md](API.md) và [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md). Đã soạn đủ thiết kế phần 1–5; chưa dựng database hoặc API thật. Chặng 2 giữ [~] tới khi có bằng chứng thực hành migration/seed, giữ dữ liệu cũ và kiểm quyền/transaction. Có thể bắt đầu chặng 3 khởi tạo theo luồng, đồng thời hoàn thành các yêu cầu thực hành này khi có module tương ứng.
 
 ## Nguyên tắc xuyên suốt
 

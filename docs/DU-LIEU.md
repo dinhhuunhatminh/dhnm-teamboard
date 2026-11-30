@@ -90,10 +90,10 @@ Role owner nằm ở memberships theo đặc tả. Không thêm owner_id vào wo
 
 - Từ điển cột cơ sở/type/PK/FK/null/default/check/index đã có ở mục 6–7, gồm csrf_token của session; còn rà với API query thực tế.
 - Thiết kế cạnh tranh đã có trong TRANSACTION.md; còn triển khai và kiểm chứng trên database thật.
-- API contract đã có trong API.md, còn seed, schema Drizzle và migration chạy được; chưa có test đối chiếu query/index.
+- API contract đã có trong API.md; kế hoạch seed/migration ở SEED-MIGRATION-KIEM-CHUNG.md. Còn seed script, schema Drizzle và migration chạy được; chưa có test đối chiếu query/index.
 - Comment, attachment, notification và bảng mở rộng chỉ bổ sung khi tới chức năng.
 
-Đã bổ sung bốn bảng đầu ở mục 6, ba bảng còn lại ở mục 7, transaction/phiên/CSRF ở TRANSACTION.md và hợp đồng API ở API.md. Tiếp theo seed/migration và kiểm chứng. Chưa đánh dấu hoàn thành toàn chặng 2.
+Đã bổ sung bốn bảng đầu ở mục 6, ba bảng còn lại ở mục 7, transaction/phiên/CSRF ở TRANSACTION.md và hợp đồng API ở API.md. Kế hoạch seed/migration/kiểm chứng đã có trong [phần 5](SEED-MIGRATION-KIEM-CHUNG.md); thực hành còn chờ code/database. Chưa đánh dấu hoàn thành toàn chặng 2.
 
 ## 6. Phần 2A — cột và ràng buộc bốn bảng đầu
 

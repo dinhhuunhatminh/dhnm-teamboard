@@ -1,6 +1,6 @@
 # Chặng 2 — thiết kế dữ liệu và hợp đồng API
 
-Trạng thái: đã soạn phần 1–4 — dữ liệu, transaction/phiên/CSRF và hợp đồng API. Người học đã đọc và coi phần 3 hoàn tất; phần 4 mới soạn để đọc tiếp. Chưa có schema SQL/Drizzle, database, API hoặc test chạy thật.
+Trạng thái: đã soạn đủ thiết kế phần 1–5 — dữ liệu, transaction/phiên/CSRF, hợp đồng API và kế hoạch seed/migration/kiểm chứng. Người học đã đọc phần 3–4 và yêu cầu phần 5. Chưa có schema SQL/Drizzle, database, API hoặc test chạy thật; toàn chặng vẫn [~] vì còn yêu cầu thực hành.
 
 ## Mục tiêu của chặng
 
@@ -16,10 +16,10 @@ Chuyển đặc tả hành vi của [chặng 1](THIET-KE.md) thành thiết kế
 ## Các phần
 
 1. [x] Thực thể và quan hệ: đã soạn và trình bày bảy bảng/ERD logic; không có bài kiểm tra mức hiểu người học.
-2. [x] Cột/kiểu dữ liệu, khóa, ràng buộc và index cơ sở PostgreSQL: bảy bảng ở mức thiết kế tài liệu; còn rà metadata CSRF/query với phần 3–4.
+2. [x] Cột/kiểu dữ liệu, khóa, ràng buộc và index cơ sở PostgreSQL: bảy bảng ở mức thiết kế tài liệu; đã đồng bộ CSRF/query với phần 3–4.
 3. [x] Transaction và cạnh tranh: đã soạn quy trình owner, lời mời, membership/assignee, version, phiên/CSRF và kịch bản test; chưa chạy thật.
 4. [x] Hợp đồng API và lỗi, request/response, tìm/lọc/sắp xếp/phân trang đã soạn; chưa có endpoint/test chạy thật.
-5. [ ] Seed, migration, kịch bản kiểm chứng và rà tính nhất quán trước triển khai.
+5. [x] Kế hoạch seed, migration, kịch bản kiểm chứng và rà tính nhất quán trước triển khai; chưa có script hoặc bằng chứng chạy thật.
 
 Không tạo bảng cho bình luận, file hoặc thông báo khi chưa tới tính năng đó.
 
@@ -168,4 +168,23 @@ Các lựa chọn đã cụ thể hóa: GET /api/auth/session cho bootstrap; lis
 
 API không trả toàn bộ bảng database. Ví dụ task có createdBy/assignee summary để frontend hiển thị; không trả password_hash/token_hash hoặc cho client tự đặt creator/workspace/role.
 
-Phần 4 hoàn tất ở mức tài liệu. Tiếp theo phần 5: kế hoạch seed/migration, dữ liệu cũ và kiểm chứng. Chặng 2 chưa hoàn thành, chưa khởi tạo ứng dụng.
+Phần 4 hoàn tất ở mức tài liệu. Kế hoạch thực hành tiếp nối ở phần 5 bên dưới.
+
+## Phần 5: Chuẩn bị dữ liệu và cách chứng minh hệ thống đúng
+
+Tài liệu chính: [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md).
+
+Ba khái niệm cần nắm:
+
+- **Migration:** thay đổi database theo phiên bản, ví dụ thêm bảng hoặc cột mà vẫn giữ dữ liệu cũ.
+- **Seed:** tạo dữ liệu mẫu để học và thử giao diện, gồm nhiều người có quyền khác nhau.
+- **Kiểm chứng:** chạy các tình huống đúng/sai và đối chiếu kết quả, ví dụ viewer sửa task bị từ chối hoặc transaction lỗi phải rollback.
+
+Thứ tự đọc:
+
+1. Mục 1–4: phân biệt công việc, DB dev/demo/test và bộ mẫu 6 user, 3 workspace, 8 membership, 3 project, 12 task.
+2. Mục 5–6: schema → sinh SQL → review → migrate; thử nâng phiên bản khi DB đã có dữ liệu và thử migration lỗi.
+3. Mục 7–9: backup/restore, ma trận 12 nhóm kiểm chứng và dữ liệu đo tải để sau.
+4. Mục 10: thứ tự triển khai và phân biệt hoàn thành thiết kế với hoàn thành thực hành.
+
+Đầu ra phần này là kế hoạch có thể dùng khi code, chưa phải file migration hoặc seed script. Các kiểm tra đều chưa chạy. Thiết kế chặng 2 đã đủ để bắt đầu khởi tạo; giữ chặng 2 [~] và hoàn thành phần thực hành khi dựng các luồng ở chặng tiếp theo. Đây là mốc tài liệu phù hợp để commit/push bằng lệnh do người học tự chạy.

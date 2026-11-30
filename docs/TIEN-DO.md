@@ -1,6 +1,6 @@
 # Tiến độ và bàn giao phiên
 
-Cập nhật: 2026-11-29 (giờ Việt Nam).
+Cập nhật: 2026-11-30 (giờ Việt Nam).
 
 ## Bối cảnh và cách học
 
@@ -39,11 +39,11 @@ Cập nhật: 2026-11-29 (giờ Việt Nam).
 - Chưa có frontend/backend/package.json/database/migration/build/test/deploy cho TeamBoard.
 - Chưa đo hiệu năng, chưa có backup/restore TeamBoard; NFR là mục tiêu lab.
 - Email lab chưa xác minh, không coi lời mời là cơ chế danh tính sẵn sàng public.
-- Repo đã có và tài liệu đầu tiên đã push theo log người học. Các cập nhật sau commit đó cần người học tự review/commit/push; không thay đổi code/data/lộ trình Notes API.
+- Người học đã báo hoàn tất thao tác Git cho phần 3–4; chưa xác minh lại remote trong lượt này. Phần 5 cần người học tự review/commit/push; không thay đổi code/data/lộ trình Notes API.
 
 ## Tiếp theo
 
-Đã soạn phần 1–4: DU-LIEU.md v0.4, TRANSACTION.md v0.1 và API.md v0.1, cùng chỉ dẫn đọc CHANG-2.md. Người học coi phần 3 hoàn tất; phần 4 mới được soạn để đọc tiếp. Đây là thiết kế chưa triển khai/test thật.
+Đã soạn đủ thiết kế phần 1–5: DU-LIEU.md v0.4, TRANSACTION.md v0.1, API.md v0.1 và SEED-MIGRATION-KIEM-CHUNG.md v0.1, cùng chỉ dẫn đọc CHANG-2.md. Người học đã đọc phần 3–4 và yêu cầu phần 5. Đây là thiết kế chưa triển khai/test thật.
 
 Các lựa chọn phần 3:
 
@@ -57,7 +57,9 @@ Các lựa chọn phần 3:
 
 Bước tiếp theo:
 
-1. Trình bày phần 4 theo API.md: 34 cặp method/path, response data/meta, lỗi có code/requestId, GET /api/auth/session bootstrap, PATCH version, list query và xử lý frontend.
-2. Lựa chọn mới được cụ thể hóa: strict body/query; list archive theo trạng thái hiệu lực cha/con; pending invitation là status DB + canAccept tính riêng; admin không được thay pending admin qua create invitation. Đã đồng bộ rule này vào transaction/dữ liệu.
-3. Khi người học tiếp tục, làm phần 5: seed/migration, dữ liệu cũ và ma trận kiểm chứng; sau đó rà nghiệm thu chặng 2. Chưa khởi tạo ứng dụng/cài dependency/database, không đánh dấu xong toàn chặng.
-4. Có thể commit/push mốc phần 4 sau khi đọc/review; chưa có log xác nhận push mới nhất. Người học tự chạy Git.
+1. Đọc phần 5: phân biệt migration/seed/test; fixture demo 6 users/3 workspaces/8 memberships/3 projects/12 tasks, DB dev/demo/test riêng, migration giữ dữ liệu cũ, rollback lỗi và 12 nhóm kiểm chứng V-01–12. Tất cả chưa chạy.
+2. Thiết kế chặng 2 đã đủ để triển khai. Giữ toàn chặng [~] vì yêu cầu thực hành schema/migration/seed, kiểm dữ liệu cũ/quyền/transaction chưa thực hiện; không thay bằng việc chỉ rà tài liệu.
+3. Khi người học yêu cầu tiếp, bắt đầu chặng 3 bằng khởi tạo apps/web, apps/api, packages/contracts theo stack đã chốt; kiểm phiên bản tương thích. Dựng từng luồng UI/API/DB và hoàn thành phần thực hành chặng 2 khi có module tương ứng. Chưa cài dependency hoặc tạo database trong phần 5.
+4. Mốc phần 5 phù hợp commit/push tài liệu. Người học tự chạy Git; không tự commit/push hoặc coi lời báo đã xong là xác minh remote mới.
+
+Đầu ra phần 5: [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md). Đã đồng bộ chỉ dẫn/trạng thái ở AGENTS, README, CHANG-2, LO-TRINH, DU-LIEU và API. Chỉ kiểm tính toàn vẹn tài liệu; chưa có test sản phẩm hoặc số liệu hiệu năng.

@@ -353,4 +353,4 @@ Khi triển khai phải có contract test cho 34 cặp method/path đã liệt k
 
 Cần kiểm: unknown body/query bị từ chối; null và field bỏ qua khác nhau; số query/body đúng kiểu; trang rỗng/limit trần; dueDate không lệch ngày; list effective archive; invite pending quá hạn; admin không thay invitation admin qua create; response sai scope không lộ dữ liệu; CSRF không trong cache/log/query; 204 không JSON body; lỗi hạ tầng không giả 401.
 
-Phần 4 hoàn tất ở mức hợp đồng tài liệu. Chưa có OpenAPI/Zod generated contract hoặc test chạy được. Phần 5 sẽ thiết kế seed, migration, dữ liệu cũ, thứ tự triển khai và ma trận kiểm chứng trước khi khởi tạo phần ứng dụng tương ứng.
+Phần 4 hoàn tất ở mức hợp đồng tài liệu. Chưa có OpenAPI/Zod generated contract hoặc test chạy được. Phần 5 ở [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md) đã có kế hoạch seed, migration, dữ liệu cũ, thứ tự triển khai và ma trận kiểm chứng; chưa thực hiện các bước đó.

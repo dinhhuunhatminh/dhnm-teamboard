@@ -36,10 +36,10 @@ Cập nhật: 2026-11-30 (giờ Việt Nam).
 
 ## Giới hạn hiện tại
 
-- Chưa có frontend/backend/package.json/database/migration/build/test/deploy cho TeamBoard.
+- Đã có frontend React/Vite/TypeScript, Tailwind và shadcn Button mẫu; backend/contracts mới có khung. Chưa có database/migration/test nghiệp vụ hoặc cấu hình deploy thực thi. Router/Query/form chưa tích hợp.
 - Chưa đo hiệu năng, chưa có backup/restore TeamBoard; NFR là mục tiêu lab.
 - Email lab chưa xác minh, không coi lời mời là cơ chế danh tính sẵn sàng public.
-- Người học đã báo hoàn tất thao tác Git cho phần 3–4; chưa xác minh lại remote trong lượt này. Phần 5 cần người học tự review/commit/push; không thay đổi code/data/lộ trình Notes API.
+- Người học đã báo hoàn tất thao tác Git cho phần 3–4 và sau đó phần 5; chưa xác minh lại remote trong lượt này. Các thay đổi cấu trúc chặng 3 chưa commit/push; người học tự chạy Git. Không thay đổi code/data/lộ trình Notes API.
 
 ## Tiếp theo
 
@@ -57,9 +57,17 @@ Các lựa chọn phần 3:
 
 Bước tiếp theo:
 
-1. Đọc phần 5: phân biệt migration/seed/test; fixture demo 6 users/3 workspaces/8 memberships/3 projects/12 tasks, DB dev/demo/test riêng, migration giữ dữ liệu cũ, rollback lỗi và 12 nhóm kiểm chứng V-01–12. Tất cả chưa chạy.
+1. Người học đã đọc lướt phần 5 và thấy phù hợp, đã báo hoàn tất Git. Kế hoạch fixture/migration và V-01–12 vẫn chưa thực thi.
 2. Thiết kế chặng 2 đã đủ để triển khai. Giữ toàn chặng [~] vì yêu cầu thực hành schema/migration/seed, kiểm dữ liệu cũ/quyền/transaction chưa thực hiện; không thay bằng việc chỉ rà tài liệu.
-3. Khi người học yêu cầu tiếp, bắt đầu chặng 3 bằng khởi tạo apps/web, apps/api, packages/contracts theo stack đã chốt; kiểm phiên bản tương thích. Dựng từng luồng UI/API/DB và hoàn thành phần thực hành chặng 2 khi có module tương ứng. Chưa cài dependency hoặc tạo database trong phần 5.
-4. Mốc phần 5 phù hợp commit/push tài liệu. Người học tự chạy Git; không tự commit/push hoặc coi lời báo đã xong là xác minh remote mới.
+3. Người học yêu cầu tạo cấu trúc thư mục trước: đã tạo apps/web, apps/api, packages/contracts, tests/e2e và deploy; có .gitkeep để lưu thư mục rỗng trong Git. Bài học mới CHANG-3.md mô tả vai trò và hướng phụ thuộc; chưa cài dependency hoặc tạo database.
+4. Người học yêu cầu làm từng phần nhỏ: đã kiểm Node v24.14.0/npm 11.9.0, cấu hình workspace gốc và ba package @teamboard/web, @teamboard/api, @teamboard/contracts. Sinh lockfile offline, không cài dependency/chạy lifecycle script. npm.ps1 bị chặn nên dùng npm.cmd, không đổi Execution Policy.
+5. Đã khởi tạo frontend theo yêu cầu tiếp: React/react-dom 19.3.1, Vite 8.4.0, @vitejs/plugin-react 6.3.0, TypeScript 7.0.2, @types/node 24.19.4, @types/react 19.3.3 và @types/react-dom 19.3.0. Đối chiếu Vite/template chính thức và metadata engines/peer qua npm registry trước khi cài; npm ls xác nhận dependency không lỗi. Dùng bản chính xác trong package.json, một lockfile gốc.
+6. File mới: index.html → src/main.tsx → src/app/App.tsx và src/styles/global.css; vite.config.ts cùng ba tsconfig. App chỉ có tiêu đề/mô tả. Đã bỏ .gitkeep ở app/styles khi có code. Thêm dev:web/typecheck:web/build:web/preview:web tại gốc, script tương ứng tại web; backend/contracts chưa có script/source.
+7. Kiểm thực tế: npm.cmd run build:web exit 0, bao gồm hai lệnh tsc --noEmit cho browser và vite.config.ts; Vite build sinh dist thành công. Dev server chạy 127.0.0.1:5173; trình duyệt render h1 TeamBoard, mô tả tiếng Việt, CSS đúng, không có Vite error overlay. Chưa có test tự động cho nghiệp vụ. Server kiểm thử đã được dừng sau smoke; người học tự chạy dev:web theo README.
+8. Người học bổ sung shadcn/ui và yêu cầu cài cùng Tailwind: đã cài tailwindcss/@tailwindcss/vite 4.3.5, shadcn CLI 4.23.1, cấu hình new-york/neutral/Radix và CSS variables. Đã có components.json, alias @/* → ./src/* cho TypeScript và Vite, lib/utils.ts re-export cn. CLI chính thức sinh components/ui/button.tsx, chỉnh import cn qua alias local; dependency chính xác và một lockfile gốc. Đã bỏ marker rỗng ở ui/lib.
+9. App có Button kiểm tích hợp và phản hồi local; không có API hoặc chức năng nghiệp vụ. npm.cmd run build:web (gồm typecheck) đạt, npm ls không lỗi. Preview browser: Button cao 36px, màu theo token, main padding 32px; Tab focus có ring 3px, Enter hiện “Nút bấm hoạt động.”, không có console error/warning. Đây là smoke thủ công, chưa có suite test tự động. Preview kiểm thử đã dừng.
+10. Bước tiếp theo khi người học yêu cầu: router/layout từng phần. Chi tiết UI ở CHANG-3 mục 9. Nhóm cấu trúc/workspaces/frontend/Tailwind/shadcn đã là mốc phù hợp commit/push; người học tự chạy Git, không tự commit/push.
+
+Kiểm bổ sung bản build: preview chạy 127.0.0.1:4173, browser render đúng App/CSS, favicon SVG trả 200, không có console error/warning; đã dừng preview. Có public/favicon.svg và bỏ .gitkeep ở public. git diff --check đạt; dist/node_modules được bỏ qua đúng.
 
 Đầu ra phần 5: [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md). Đã đồng bộ chỉ dẫn/trạng thái ở AGENTS, README, CHANG-2, LO-TRINH, DU-LIEU và API. Chỉ kiểm tính toàn vẹn tài liệu; chưa có test sản phẩm hoặc số liệu hiệu năng.

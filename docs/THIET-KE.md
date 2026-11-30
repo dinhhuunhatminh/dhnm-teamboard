@@ -255,6 +255,7 @@ Người học đã chấp nhận bộ công cụ sau trong cuộc trao đổi n
 |---|---|---|
 | Frontend | React + TypeScript | Giao diện theo component và kiểm tra kiểu khi phát triển |
 | CSS | Tailwind CSS | Styling và responsive theo nền tảng người học đã có |
+| Component UI | shadcn/ui | Người học bổ sung ngày 2026-11-30; thêm mã component vào apps/web/src/components/ui để tùy chỉnh trong dự án; khởi đầu new-york, Radix và màu neutral |
 | Frontend dev/build | Vite, template React + TypeScript | Dev server và tạo frontend build để proxy phục vụ |
 | Điều hướng | React Router, Declarative mode | BrowserRouter/Routes/Route cho URL và màn hình; dữ liệu API do TanStack Query quản lý |
 | Dữ liệu API/cache | TanStack Query | Query/mutation, loading/error, cache và invalidation sau thay đổi |

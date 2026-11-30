@@ -9,6 +9,7 @@
 - Phần 4 đã có `docs/API.md`: nguồn hợp đồng method/path, request/response/error/query chính của MVP. Đối chiếu cùng đặc tả dữ liệu và transaction trước triển khai; không coi bảng route là API đã tồn tại.
 - Phần 5 ở `docs/SEED-MIGRATION-KIEM-CHUNG.md`: đích DB riêng, fixture demo, quy trình migration và ma trận kiểm chứng. Chưa có script thực thi; giữ chặng 2 [~] tới khi có bằng chứng thực hành. Có thể sang chặng 3 khởi tạo theo luồng và hoàn thành các kiểm tra còn thiếu khi triển khai.
 - Đây là dự án bài 15, tiếp nối dự án học backend ở `../notes-api/`. Các bài 0–14 và lộ trình cũ nằm ở đó; chỉ đọc phần cần tham khảo.
+- Chặng 3 có npm workspaces và frontend React/Vite/TypeScript, Tailwind v4 và shadcn/ui: đọc `docs/CHANG-3.md` mục 8–9. Có Button mẫu, alias @ trỏ tới src qua @/* → ./src/*, scripts web và một lockfile chung; backend/contracts chưa có source. Node v24.14.0, npm 11.9.0; dùng npm.cmd trong PowerShell nếu npm.ps1 bị chặn. Người học yêu cầu từng phần nhỏ; bước tiếp là router/layout, chưa xây tính năng nghiệp vụ.
 
 ## Cách cộng tác và giảng bài
 
@@ -26,12 +27,13 @@
 - TeamBoard nằm riêng cạnh notes-api. Giữ nguyên bài học, code và dữ liệu notes-api khi làm TeamBoard, trừ khi người dùng yêu cầu sửa chúng.
 - Thiết kế cơ sở: React/TypeScript/Tailwind, một backend Node/Express chia module, PostgreSQL/Drizzle, cookie session database với Origin/CSRF, Caddy cùng origin /api.
 - Bộ công cụ người học đã chốt tại THIET-KE.md mục 8.5: Vite, React Router Declarative, TanStack Query + fetch wrapper, React Hook Form + Zod/resolvers, Vitest, React Testing Library/user-event/jsdom và Playwright; backend dev/build bằng tsx/tsc. Chỉ phiên bản còn cần kiểm tra tương thích khi khởi tạo; không hỏi lại lựa chọn đã chốt nếu không có lý do mới.
+- Người học bổ sung shadcn/ui ngày 2026-11-30. Đã cấu hình new-york/neutral, Tailwind 4.3.5 qua @tailwindcss/vite, CLI shadcn 4.23.1 ở devDependencies của web. Component ở src/components/ui, components.json nằm apps/web; dùng CLI từ workspace web, không tạo packages/ui khi chỉ một frontend dùng.
 - Người học muốn tự chạy lệnh Git và được giải thích. Hướng dẫn commit/push để người học thực hiện; không tự commit/push nếu chưa được yêu cầu.
 - Việc tái sử dụng code cần được đánh giá theo thiết kế mới, không sao chép toàn bộ Notes API mặc định.
 - Dùng dữ liệu giả khi học. Không ghi bí mật, token, mật khẩu hoặc dữ liệu cá nhân vào tài liệu/Git.
 
 ## Kiểm chứng
 
-- Hiện chưa có mã ứng dụng, package.json hoặc lệnh build/test. Không báo đã chạy test.
-- Khi có code, bổ sung lệnh cài/chạy/kiểm tra vào README và hướng dẫn này.
+- Frontend: npm.cmd ci để cài từ lockfile, npm.cmd run dev:web để chạy; npm.cmd run typecheck:web để kiểm kiểu, npm.cmd run build:web để kiểm kiểu và build. npm.cmd run preview:web xem dist đã build, không dùng làm server production.
+- Đã kiểm build (gồm typecheck) và smoke trình duyệt cho trang tối thiểu. Chưa có unit/component/E2E test hoặc backend/database thực thi. Không coi smoke là đã kiểm nghiệp vụ.
 - Mỗi tính năng cần kiểm tra hành vi phù hợp, gồm các nhánh lỗi và quyền truy cập.

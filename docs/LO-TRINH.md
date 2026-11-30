@@ -8,7 +8,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 
 - [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
 - [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn thiết kế phần 1–5; thực hành schema/migration/seed và kiểm chứng còn chờ code).
-- [ ] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng.
+- [~] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng (có npm workspaces, React/Vite/TypeScript, Tailwind và shadcn Button mẫu; đã kiểm build/typecheck và render/tương tác, chưa có nghiệp vụ).
 - [ ] 4. Kết nối dữ liệu frontend–backend.
 - [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
 - [ ] 6. Nhóm, lời mời và phân quyền trong nghiệp vụ.
@@ -37,5 +37,7 @@ Hoàn thành chặng 1 khi có đặc tả ngắn, danh sách màn hình, sơ đ
 Đọc [CHANG-2.md](CHANG-2.md), [DU-LIEU.md](DU-LIEU.md), [TRANSACTION.md](TRANSACTION.md), [API.md](API.md) và [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md). Đã soạn đủ thiết kế phần 1–5; chưa dựng database hoặc API thật. Chặng 2 giữ [~] tới khi có bằng chứng thực hành migration/seed, giữ dữ liệu cũ và kiểm quyền/transaction. Có thể bắt đầu chặng 3 khởi tạo theo luồng, đồng thời hoàn thành các yêu cầu thực hành này khi có module tương ứng.
 
 ## Nguyên tắc xuyên suốt
+
+Chặng 3 bắt đầu tại [CHANG-3.md](CHANG-3.md): đã tạo thư mục, cấu hình npm workspaces, khởi tạo frontend và tích hợp Tailwind/shadcn/ui; đã kiểm dev/render/build/typecheck và bàn phím với Button mẫu. Tiếp theo router/layout theo từng phần nhỏ.
 
 Hoàn thành từng luồng UI → API → database → kiểm chứng rồi mới mở rộng. Mỗi chặng ghi lại vấn đề, lựa chọn, bằng chứng và giới hạn; không đánh dấu xong chỉ vì đã sinh code.

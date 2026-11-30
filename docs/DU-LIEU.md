@@ -1,20 +1,20 @@
 # TeamBoard — thiết kế dữ liệu
 
-Phiên bản 0.3: mô hình logic và thiết kế cột/ràng buộc/index bảy bảng MVP (mục 6–7). Nguồn nghiệp vụ: [THIET-KE.md](THIET-KE.md). Còn rà transaction và thiết kế CSRF ở phần 3; chưa phải schema SQL/Drizzle chạy được, chưa áp dụng migration hoặc kiểm chứng database thật.
+Phiên bản 0.4: mô hình logic, cột/ràng buộc/index bảy bảng MVP và CSRF token phiên. Nguồn nghiệp vụ: [THIET-KE.md](THIET-KE.md); quy tắc ghi/cạnh tranh ở [TRANSACTION.md](TRANSACTION.md). Chưa phải schema SQL/Drizzle chạy được, chưa áp dụng migration hoặc kiểm chứng database thật.
 
 ## 1. Bảy bảng trong bản đầu
 
 | Bảng | Trách nhiệm | Thuộc tính chính dự kiến |
 |---|---|---|
 | users | Danh tính tài khoản toàn ứng dụng | id, email, password_hash, created_at |
-| sessions | Các lần đăng nhập độc lập | id, user_id, token_hash, expires_at, created_at |
+| sessions | Các lần đăng nhập độc lập | id, user_id, token_hash, csrf_token, expires_at, created_at |
 | workspaces | Nhóm, ranh giới dữ liệu | id, name, archived_at, created_at, updated_at |
 | memberships | Thành viên hiện tại và role theo nhóm | workspace_id, user_id, role, joined_at |
 | invitations | Lời mời chưa hoặc đã được xử lý | id, workspace_id, email, role, invited_by, token_hash, status, created_at, expires_at, resolved_at, accepted_by |
 | projects | Dự án thuộc nhóm | id, workspace_id, name, description, created_by, archived_at, version, created_at, updated_at |
 | tasks | Công việc thuộc dự án | id, workspace_id, project_id, title, description, status, created_by, assignee_user_id, due_date, archived_at, version, created_at, updated_at |
 
-Chi tiết kiểu SQL/nullable/default ở mục 6–7; metadata/cơ chế CSRF còn ở phần 3. Chọn lưu workspace_id trực tiếp trong tasks cùng FK ghép tới projects và memberships để bảo vệ quan hệ cùng nhóm; không tin giá trị workspace_id do client tự gán.
+Chi tiết kiểu SQL/nullable/default ở mục 6–7; phiên/CSRF ở TRANSACTION.md mục 7–8. Chọn lưu workspace_id trực tiếp trong tasks cùng FK ghép tới projects và memberships để bảo vệ quan hệ cùng nhóm; không tin giá trị workspace_id do client tự gán.
 
 ## 2. ERD logic
 
@@ -88,12 +88,12 @@ Role owner nằm ở memberships theo đặc tả. Không thêm owner_id vào wo
 
 ## 5. Những phần còn lại sau thiết kế cột/index
 
-- Từ điển cột cơ sở/type/PK/FK/null/default/check/index đã có ở mục 6–7; còn quyết định CSRF gắn phiên và rà với API query thực tế.
-- Thiết kế cạnh tranh chi tiết cho owner/member/assignee và nhận lời mời.
-- API contract, seed, schema Drizzle và migration chạy được.
+- Từ điển cột cơ sở/type/PK/FK/null/default/check/index đã có ở mục 6–7, gồm csrf_token của session; còn rà với API query thực tế.
+- Thiết kế cạnh tranh đã có trong TRANSACTION.md; còn triển khai và kiểm chứng trên database thật.
+- API contract đã có trong API.md, còn seed, schema Drizzle và migration chạy được; chưa có test đối chiếu query/index.
 - Comment, attachment, notification và bảng mở rộng chỉ bổ sung khi tới chức năng.
 
-Đã bổ sung bốn bảng đầu ở mục 6 và ba bảng còn lại ở mục 7. Phần cột/index cơ sở hoàn tất ở mức tài liệu; tiếp theo rà transaction, phiên/CSRF và hợp đồng API. Chưa đánh dấu hoàn thành toàn chặng 2.
+Đã bổ sung bốn bảng đầu ở mục 6, ba bảng còn lại ở mục 7, transaction/phiên/CSRF ở TRANSACTION.md và hợp đồng API ở API.md. Tiếp theo seed/migration và kiểm chứng. Chưa đánh dấu hoàn thành toàn chặng 2.
 
 ## 6. Phần 2A — cột và ràng buộc bốn bảng đầu
 
@@ -127,6 +127,7 @@ Không có role toàn ứng dụng trong users. Chưa có sửa email, hard dele
 | id | uuid | PK, NOT NULL | Định danh nội bộ của phiên |
 | user_id | uuid | NOT NULL, FK users(id), ON DELETE CASCADE | Phiên thuộc tài khoản nào |
 | token_hash | text | NOT NULL, UNIQUE, CHECK 64 ký tự hex thường | SHA-256 token cookie ngẫu nhiên |
+| csrf_token | text | NOT NULL, CHECK 64 ký tự hex thường | Token chống CSRF ngẫu nhiên độc lập, ổn định trong phiên; không phải credential đăng nhập |
 | created_at | timestamptz | NOT NULL, DEFAULT now() | Thời điểm tạo phiên |
 | expires_at | timestamptz | NOT NULL, CHECK expires_at > created_at | Hạn tuyệt đối, ứng dụng đặt 7 ngày từ tạo phiên |
 
@@ -136,7 +137,7 @@ Không có role toàn ứng dụng trong users. Chưa có sửa email, hard dele
 - Index sessions(user_id) phục vụ tìm/hủy các phiên theo tài khoản; sessions(expires_at) phục vụ dọn phiên hết hạn. Không thêm last_seen/ghi mỗi request ở MVP.
 - FK cascade là chính sách dọn phiên nếu user bị xóa bằng quy trình tương lai; chưa có endpoint xóa tài khoản. Các FK khác có thể chặn xóa user để bảo vệ dữ liệu tác giả.
 - Không dùng CHECK expires_at > now(): thời gian trôi không tự chạy lại CHECK để vô hiệu hóa phiên. Hạn được kiểm trong truy vấn xác thực.
-- Chi tiết phát/kiểm CSRF gắn phiên sẽ thiết kế ở phần 3 trước khi code, không suy ra các cột trên đã hoàn thiện toàn bộ bảo mật phiên.
+- Chọn synchronizer CSRF token: lưu giá trị csrf_token để cấp lại khi reload, frontend giữ RAM và gửi header; không log/đưa URL. Hash-only áp dụng token cookie đăng nhập, không áp dụng giá trị chống CSRF này. Chi tiết kiểm Origin/CSRF, login/reload/logout ở TRANSACTION.md mục 7–8; chưa triển khai/test bảo mật phiên.
 
 ### 6.4. workspaces — nhóm
 
@@ -191,7 +192,7 @@ Chọn cách giữ ít nhất một owner trong các luồng ứng dụng:
 4. Các thao tác thay membership/role, rời nhóm và đổi trạng thái workspace phải dùng cùng thứ tự khóa workspace trước rồi kiểm lại quyền. Không cho hạ/xóa owner qua endpoint đổi role/xóa member thông thường.
 5. Nếu chuyển cho chính owner hiện tại, từ chối yêu cầu không thay đổi; API sẽ chốt mã lỗi ở phần hợp đồng.
 
-Phạm vi bảo đảm: SQL hiện tại chặn 2 owner, còn điều kiện ít nhất 1 owner dựa vào transaction/luồng ghi ứng dụng. Ghi SQL thủ công có thể tạo workspace không owner; chưa có deferred constraint trigger bảo vệ tối thiểu ở DB. Không được tuyên bố constraint đơn lẻ bảo đảm đúng một owner trong mọi cách ghi. Phần 3 sẽ rà khóa, thứ tự, rollback và kịch bản cạnh tranh trước triển khai.
+Phạm vi bảo đảm: SQL hiện tại chặn 2 owner, còn điều kiện ít nhất 1 owner dựa vào transaction/luồng ghi ứng dụng. Ghi SQL thủ công có thể tạo workspace không owner; chưa có deferred constraint trigger bảo vệ tối thiểu ở DB. Không được tuyên bố constraint đơn lẻ bảo đảm đúng một owner trong mọi cách ghi. TRANSACTION.md quy định khóa, thứ tự, rollback và kịch bản cạnh tranh cần kiểm chứng trước triển khai.
 
 ### 6.7. Index theo cách truy vấn
 
@@ -291,7 +292,7 @@ Việc lưu workspace_id là dư thừa có kiểm soát: hỗ trợ scope/query
 
 ### 7.4. Query và index cho task
 
-Thứ tự mặc định thiết kế: created_at DESC, id DESC. Page mặc định 1, limit 20, tối đa 100; giới hạn page và whitelist sort/filter cụ thể chốt khi viết API. Khi sort cột khác luôn có id phá hòa. Due date NULL hiển thị chưa đặt hạn, không tính quá hạn; sort hạn dùng NULLS LAST.
+Thứ tự mặc định: created_at DESC, id DESC. Page mặc định 1, tối đa 100000; limit mặc định 20, tối đa 100. Whitelist sort/filter và response meta đã chốt ở API.md mục 6; id phá hòa cùng chiều sort. Due date NULL hiển thị chưa đặt hạn, không tính quá hạn; sort hạn dùng NULLS LAST.
 
 | Index | Query chính |
 |---|---|
@@ -346,6 +347,7 @@ WHERE status = 'pending';
 - Còn nhận được phải đồng thời status=pending, expires_at lớn hơn thời điểm kiểm tra, nhóm hoạt động, email khớp, người mời còn quyền. Thời gian trôi không tự đổi status thành expired.
 - Không đặt now() trong predicate unique. Mời lại phải khóa workspace, kết thúc pending cũ (expired nếu quá hạn, revoked nếu thay trước hạn), đặt resolved_at rồi INSERT token mới, cùng transaction.
 - Mời lại thất bại phải rollback cả kết thúc lời mời cũ. Hai request mời lại/nhận cạnh tranh cần dùng cùng khóa; phần 3 chốt quy trình.
+- Mời lại phải kiểm quyền trên cả role pending cũ: admin không được thay pending admin, kể cả role mới là member/viewer. List lời mời của admin cũng chỉ chứa member/viewer; xem hợp đồng API.
 - Nhận thành công chuyển pending → accepted, ghi accepted_by/resolved_at và tạo membership trong cùng transaction; không chuyển role người đã là thành viên qua lời mời. Response khi đã tham gia chốt ở API.
 - Link cũ bị từ chối sau mời lại hoặc consume; không đổi một token đã dùng về pending. Hủy/ghi nhận expired cũng đặt resolved_at, không tạo membership.
 - Dọn expired có thể chạy sau; request xác minh phải từ chối ngay khi quá hạn. Không có job dọn ở giai đoạn tài liệu này.

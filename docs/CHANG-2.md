@@ -1,6 +1,6 @@
 # Chặng 2 — thiết kế dữ liệu và hợp đồng API
 
-Trạng thái: đã soạn phần 2A–2B — cột/ràng buộc/index cơ sở bảy bảng MVP. Tiếp theo phần 3: transaction/cạnh tranh và phiên/CSRF. Chưa có schema SQL/Drizzle, database, API hoặc test chạy thật.
+Trạng thái: đã soạn phần 1–4 — dữ liệu, transaction/phiên/CSRF và hợp đồng API. Người học đã đọc và coi phần 3 hoàn tất; phần 4 mới soạn để đọc tiếp. Chưa có schema SQL/Drizzle, database, API hoặc test chạy thật.
 
 ## Mục tiêu của chặng
 
@@ -9,15 +9,16 @@ Chuyển đặc tả hành vi của [chặng 1](THIET-KE.md) thành thiết kế
 Đầu ra dự kiến:
 
 - DU-LIEU.md: ERD, từ điển cột, khóa ngoại, unique/check, index, lưu trữ và các thao tác transaction.
-- API.md (tạo khi tới phần API): endpoint, request/response, cookie/CSRF, validation, lỗi, phân trang và version.
+- API.md: endpoint, request/response, cookie/CSRF, validation, lỗi, phân trang và version đã soạn ở phần 4.
+- TRANSACTION.md: quy tắc khóa, transaction, cạnh tranh và phiên/CSRF; đọc kỹ phần tư duy này.
 - Kế hoạch seed/migration và kiểm chứng dữ liệu cũ, quyền và cạnh tranh; việc chạy migration chỉ có bằng chứng khi đã dựng môi trường thật.
 
 ## Các phần
 
 1. [x] Thực thể và quan hệ: đã soạn và trình bày bảy bảng/ERD logic; không có bài kiểm tra mức hiểu người học.
 2. [x] Cột/kiểu dữ liệu, khóa, ràng buộc và index cơ sở PostgreSQL: bảy bảng ở mức thiết kế tài liệu; còn rà metadata CSRF/query với phần 3–4.
-3. [ ] Transaction và cạnh tranh: owner, lời mời, membership/assignee, version, phiên/CSRF.
-4. [ ] Hợp đồng API và lỗi, request/response, tìm/lọc/sắp xếp/phân trang.
+3. [x] Transaction và cạnh tranh: đã soạn quy trình owner, lời mời, membership/assignee, version, phiên/CSRF và kịch bản test; chưa chạy thật.
+4. [x] Hợp đồng API và lỗi, request/response, tìm/lọc/sắp xếp/phân trang đã soạn; chưa có endpoint/test chạy thật.
 5. [ ] Seed, migration, kịch bản kiểm chứng và rà tính nhất quán trước triển khai.
 
 Không tạo bảng cho bình luận, file hoặc thông báo khi chưa tới tính năng đó.
@@ -122,3 +123,49 @@ Task chưa lưu trữ nhưng project cha đã lưu trữ thì task không đư�
 ### Mốc Git
 
 Sau phần 2B có một nhóm tài liệu nhất quán về cả bảy bảng, phù hợp review và commit/push. Commit chỉ ghi nhận thiết kế, không tuyên bố đã tạo database. Người học tự chạy Git; phần tiếp theo mới hoàn thiện transaction, CSRF và API.
+
+## Phần 3: Cách thay đổi dữ liệu mà vẫn giữ đúng quy tắc
+
+Tài liệu chính: [TRANSACTION.md](TRANSACTION.md). Đây là phần nên đọc kỹ hơn schema vì mình cần hiểu request xen kẽ và lỗi giữa chừng, không chỉ danh sách cột.
+
+Thứ tự đọc:
+
+1. Mục 1–2: transaction không tự chống mọi race; cùng workspace dùng một khóa dòng chung, đọc lại quyền sau khi lấy khóa.
+2. Mục 3–6: lần theo tạo nhóm/chuyển owner, gỡ thành viên/giao task, version/archive, nhận/mời lại lời mời. Với mỗi ví dụ, đổi thứ tự bên lấy khóa trước để thấy kết quả.
+3. Mục 7–8: phiên cookie, synchronizer CSRF token độc lập, reload/logout, Origin và CORS.
+4. Mục 9–10: giới hạn và cách viết test cạnh tranh bằng hai connection/barrier, không coi lý thuyết là bằng chứng chạy thật.
+
+Lựa chọn để giữ MVP dễ kiểm chứng: mọi mutation cùng nhóm khóa workspace rồi kiểm lại quyền/cha và ghi. Đây là giải pháp có đánh đổi throughput, sẽ đo ở chặng 10. Khóa không giữ suốt lúc mở form nên vẫn cần version.
+
+Sau phần 3 đã có một mốc tài liệu độc lập để commit. Chặng 2 còn phần API và seed/migration, chưa hoàn thành toàn chặng. Không cần dừng học để nhớ hết cú pháp; có thể hỏi lại theo tình huống.
+
+## Phần 4: Frontend và backend thống nhất cách nói chuyện
+
+Tài liệu chính: [API.md](API.md). Hợp đồng API là lời hứa về request được chấp nhận, response và lỗi, không phải code route đã viết.
+
+Ví dụ người dùng chuyển task sang đang làm:
+
+```text
+Frontend gửi PATCH task với {version: 3, status: "in_progress"}
+Backend kiểm phiên/CSRF, quyền và transaction phần 3
+  → Đúng: 200, trả task mới version 4
+  → Form cũ: 409 VERSION_CONFLICT
+  → Chưa đăng nhập: 401 AUTH_REQUIRED
+  → Viewer: 403 FORBIDDEN
+  → Task nhóm khác: 404 NOT_FOUND
+```
+
+Cùng một lỗi HTTP có thể có nhiều nguyên nhân, nên body có error.code. Giao diện dùng code để chọn cách xử lý, không so chuỗi message tiếng Việt.
+
+Thứ tự đọc:
+
+1. API.md mục 1–3: envelope data/meta, header/cookie/bootstrap và DTO trả ra ngoài.
+2. Mục 4–6: error code, PATCH, null so với bỏ field, query/phân trang.
+3. Mục 7–11: 34 cặp method/path; chưa cần học thuộc URL, tra theo nhóm tính năng.
+4. Mục 12–13: cache/form sau response và truy vết FR/test.
+
+Các lựa chọn đã cụ thể hóa: GET /api/auth/session cho bootstrap; list trả total trong JSON meta; archive filter dựa trạng thái hiệu lực gồm cha; PATCH project/task phải có version và field thay đổi; token mời không vào query/log; không có DELETE dữ liệu công việc vĩnh viễn.
+
+API không trả toàn bộ bảng database. Ví dụ task có createdBy/assignee summary để frontend hiển thị; không trả password_hash/token_hash hoặc cho client tự đặt creator/workspace/role.
+
+Phần 4 hoàn tất ở mức tài liệu. Tiếp theo phần 5: kế hoạch seed/migration, dữ liệu cũ và kiểm chứng. Chặng 2 chưa hoàn thành, chưa khởi tạo ứng dụng.

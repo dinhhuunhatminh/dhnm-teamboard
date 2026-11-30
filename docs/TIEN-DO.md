@@ -10,6 +10,7 @@ Cập nhật: 2026-11-29 (giờ Việt Nam).
 - Các phương án trong THIET-KE.md do AI chọn theo ủy quyền, không ghi nhận giả rằng người học đã tự xác nhận từng chi tiết.
 - Người học đã đọc tài liệu chặng 1 và chốt rõ bộ công cụ build/router/API/form/test; sẽ hỏi sâu khi triển khai tới từng phần. Muốn tự chạy Git và được giải thích lệnh.
 - Tiếp tục soạn tài liệu chi tiết, chat tóm tắt ngắn để người học đọc lướt và hỏi thêm khi cần. Báo mốc commit/push khi xong nhóm thay đổi có ý nghĩa; không tự chạy commit/push.
+- Người học đã đọc phần 3, trao đổi thuật ngữ transaction/actor/scope/version/archive/mutation/bootstrap; xác nhận coi phần 3 hoàn tất và yêu cầu sang phần tiếp theo. Không cần bắt đọc lại hoặc thi lại; vẫn giải thích thêm khi được hỏi.
 
 ## Đã hoàn thành
 
@@ -42,9 +43,21 @@ Cập nhật: 2026-11-29 (giờ Việt Nam).
 
 ## Tiếp theo
 
-Đã soạn DU-LIEU.md v0.3 mục 6–7 và CHANG-2.md phần 2A–2B: cột/kiểu/constraint/index cơ sở bảy bảng. Owner ở membership: partial unique tối đa một + transaction ứng dụng giữ ít nhất một, SQL trực tiếp có thể tạo 0. Task có workspace_id cùng FK ghép tới project và membership assignee; role vẫn kiểm nghiệp vụ. Invitation có status pending/accepted/revoked/expired và partial unique pending; thời gian trôi không tự đổi status. Đây là thiết kế chưa chạy, không phải schema đã kiểm chứng hoặc ghi nhận người học hiểu từng chi tiết.
+Đã soạn phần 1–4: DU-LIEU.md v0.4, TRANSACTION.md v0.1 và API.md v0.1, cùng chỉ dẫn đọc CHANG-2.md. Người học coi phần 3 hoàn tất; phần 4 mới được soạn để đọc tiếp. Đây là thiết kế chưa triển khai/test thật.
 
-1. Báo mốc Git sau thiết kế bảy bảng để người học tự review/commit/push. Chưa ghi nhận commit/push mới nếu chưa có log xác nhận.
-2. Phần 3: hoàn thiện khóa/cạnh tranh owner/membership/assignee, version, invitation và phiên/CSRF; metadata CSRF chưa chốt.
-3. Sau đó hợp đồng API/lỗi, kế hoạch seed/migration và kiểm chứng. Chưa tạo API.md vì chưa tới phần hợp đồng.
-4. Chưa khởi tạo ứng dụng, cài dependency hoặc dựng database. Không đánh dấu hoàn thành chặng 2.
+Các lựa chọn phần 3:
+
+- READ COMMITTED, transaction cùng connection; mọi mutation trong workspace khóa dòng workspace trước và kiểm lại phiên/quyền/cha, chấp nhận tuần tự hóa ghi trong một nhóm ở MVP. GET không giữ khóa này.
+- Owner: partial unique chống 2 owner + transaction giữ ít nhất 1, chưa bảo vệ khỏi mọi SQL thủ công.
+- Gỡ member/hạ viewer bỏ assignee kể cả task lưu trữ và tăng version, trong cùng transaction. Task có FK ghép khớp project/nhóm và assignee/membership.
+- Invitation nhận/mời lại/hủy phối hợp khóa, check hạn với DB clock_timestamp sau chờ; consume + membership nguyên tử; lookup token trước khóa chỉ để định tuyến.
+- Session hash-only cho credential cookie; bổ sung csrf_token ngẫu nhiên độc lập lưu trong session DB để trả lại khi reload, giữ ổn định nhiều tab. Origin allowlist + custom header/JSON + CSRF cho mutation đã login.
+- Logout không hủy ngược request đã qua kiểm phiên; login khi browser có phiên hợp lệ trả 409 để logout trước khi đổi tài khoản. Mất response sau COMMIT không tự retry POST tạo dữ liệu.
+- Đã rà liên kết file, code fences, mã kịch bản và tính nhất quán thiết kế. Chưa có test ứng dụng/SQL/browser để chạy.
+
+Bước tiếp theo:
+
+1. Trình bày phần 4 theo API.md: 34 cặp method/path, response data/meta, lỗi có code/requestId, GET /api/auth/session bootstrap, PATCH version, list query và xử lý frontend.
+2. Lựa chọn mới được cụ thể hóa: strict body/query; list archive theo trạng thái hiệu lực cha/con; pending invitation là status DB + canAccept tính riêng; admin không được thay pending admin qua create invitation. Đã đồng bộ rule này vào transaction/dữ liệu.
+3. Khi người học tiếp tục, làm phần 5: seed/migration, dữ liệu cũ và ma trận kiểm chứng; sau đó rà nghiệm thu chặng 2. Chưa khởi tạo ứng dụng/cài dependency/database, không đánh dấu xong toàn chặng.
+4. Có thể commit/push mốc phần 4 sau khi đọc/review; chưa có log xác nhận push mới nhất. Người học tự chạy Git.

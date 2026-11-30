@@ -7,7 +7,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 ## Các chặng
 
 - [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
-- [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn cột/ràng buộc/index bảy bảng; tiếp theo transaction và API).
+- [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn phần 1–4; tiếp theo seed/migration và kiểm chứng).
 - [ ] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng.
 - [ ] 4. Kết nối dữ liệu frontend–backend.
 - [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
@@ -34,7 +34,7 @@ Hoàn thành chặng 1 khi có đặc tả ngắn, danh sách màn hình, sơ đ
 
 ## Chặng 2 — đang bắt đầu
 
-Đọc [CHANG-2.md](CHANG-2.md) và [DU-LIEU.md](DU-LIEU.md). Đã soạn phần 1–2B: bảy bảng/ERD và cột/ràng buộc/index cơ sở. Còn transaction/cạnh tranh, phiên/CSRF, API và kế hoạch seed/migration; chưa dựng database.
+Đọc [CHANG-2.md](CHANG-2.md), [DU-LIEU.md](DU-LIEU.md), [TRANSACTION.md](TRANSACTION.md) và [API.md](API.md). Người học đã đọc và coi phần 3 hoàn tất. Đã soạn phần 4 hợp đồng API; còn phần 5 seed/migration và kế hoạch kiểm chứng. Chưa dựng database hoặc API thật.
 
 ## Nguyên tắc xuyên suốt
 

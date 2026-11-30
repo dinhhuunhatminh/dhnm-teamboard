@@ -9,7 +9,7 @@
 - Phần 4 đã có `docs/API.md`: nguồn hợp đồng method/path, request/response/error/query chính của MVP. Đối chiếu cùng đặc tả dữ liệu và transaction trước triển khai; không coi bảng route là API đã tồn tại.
 - Phần 5 ở `docs/SEED-MIGRATION-KIEM-CHUNG.md`: đích DB riêng, fixture demo, quy trình migration và ma trận kiểm chứng. Chưa có script thực thi; giữ chặng 2 [~] tới khi có bằng chứng thực hành. Có thể sang chặng 3 khởi tạo theo luồng và hoàn thành các kiểm tra còn thiếu khi triển khai.
 - Đây là dự án bài 15, tiếp nối dự án học backend ở `../notes-api/`. Các bài 0–14 và lộ trình cũ nằm ở đó; chỉ đọc phần cần tham khảo.
-- Chặng 3 có npm workspaces và frontend React/Vite/TypeScript, Tailwind v4 và shadcn/ui: đọc `docs/CHANG-3.md` mục 8–9. Có Button mẫu, alias @ trỏ tới src qua @/* → ./src/*, scripts web và một lockfile chung; backend/contracts chưa có source. Node v24.14.0, npm 11.9.0; dùng npm.cmd trong PowerShell nếu npm.ps1 bị chặn. Người học yêu cầu từng phần nhỏ; bước tiếp là router/layout, chưa xây tính năng nghiệp vụ.
+- Chặng 3 có frontend/router/layout và components/feedback LoadingState/EmptyState/ErrorState: đọc `docs/CHANG-3.md` mục 8–12. Có /dev/ui-states và menu Phát triển chỉ khi import.meta.env.DEV; retry timer chỉ là mô phỏng, không gọi API hoặc thay dữ liệu workspace thật. Router có hai layout qua Outlet; backend/contracts chưa có source, chưa có auth guard/form/API. Node v24.14.0, npm 11.9.0; dùng npm.cmd trong PowerShell nếu npm.ps1 bị chặn. Người học yêu cầu từng phần nhỏ; bước tiếp là form/validation React Hook Form + Zod.
 
 ## Cách cộng tác và giảng bài
 
@@ -21,6 +21,7 @@
 - Người học đã giao AI hoàn thiện toàn bộ chặng 1 và giải thích trong chat để tập trung thực hành fullstack. Thiết kế cơ sở đã có trong THIET-KE.md; không yêu cầu xác nhận lại từng lựa chọn thông thường hoặc bắt làm lại chặng 1. Quyền này không tự mở rộng sang xây toàn bộ ứng dụng.
 - Cuối mỗi phần/buổi có thay đổi thực tế, cập nhật tiến độ và quyết định liên quan, ghi rõ việc tiếp theo.
 - Người học sẽ đọc lướt tài liệu và hỏi kỹ chỗ chưa hiểu. Tiếp tục viết tài liệu chi tiết, tóm tắt ngắn trong chat; báo mốc commit/push khi xong một nhóm thay đổi có ý nghĩa, không bắt dừng sau từng file. Người học vẫn tự chạy Git.
+- Từ 2026-12-01, sau mỗi phần có thay đổi giao diện, chạy/kiểm rồi mở đúng URL bằng trình duyệt hiển thị cho người học xem ngay, giữ server cần thiết để họ thao tác. Tái sử dụng server đúng dự án nếu đang chạy. Được dừng các server TeamBoard dư thừa sau khi xác minh tiến trình/đường dẫn và không còn cần; ưu tiên dừng qua session đã mở, không kill hàng loạt theo cổng hoặc dừng dịch vụ dự án khác.
 
 ## Phạm vi dự án
 
@@ -35,5 +36,5 @@
 ## Kiểm chứng
 
 - Frontend: npm.cmd ci để cài từ lockfile, npm.cmd run dev:web để chạy; npm.cmd run typecheck:web để kiểm kiểu, npm.cmd run build:web để kiểm kiểu và build. npm.cmd run preview:web xem dist đã build, không dùng làm server production.
-- Đã kiểm build (gồm typecheck) và smoke trình duyệt cho trang tối thiểu. Chưa có unit/component/E2E test hoặc backend/database thực thi. Không coi smoke là đã kiểm nghiệp vụ.
+- Đã kiểm build/typecheck và smoke browser cho router/layout/trạng thái UI, gồm Playwright script tạm ngoài repo. Chưa có suite unit/component/E2E trong repo hoặc backend/database thực thi. Không coi smoke/demo là đã kiểm nghiệp vụ.
 - Mỗi tính năng cần kiểm tra hành vi phù hợp, gồm các nhánh lỗi và quyền truy cập.

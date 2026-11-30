@@ -8,7 +8,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 
 - [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
 - [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn thiết kế phần 1–5; thực hành schema/migration/seed và kiểm chứng còn chờ code).
-- [~] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng (có npm workspaces, React/Vite/TypeScript, Tailwind và shadcn Button mẫu; đã kiểm build/typecheck và render/tương tác, chưa có nghiệp vụ).
+- [~] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng (có frontend/router/layout, component loading/empty/error và demo dev riêng; đã kiểm build/typecheck/responsive/tương tác, tiếp theo form/validation).
 - [ ] 4. Kết nối dữ liệu frontend–backend.
 - [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
 - [ ] 6. Nhóm, lời mời và phân quyền trong nghiệp vụ.
@@ -38,6 +38,6 @@ Hoàn thành chặng 1 khi có đặc tả ngắn, danh sách màn hình, sơ đ
 
 ## Nguyên tắc xuyên suốt
 
-Chặng 3 bắt đầu tại [CHANG-3.md](CHANG-3.md): đã tạo thư mục, cấu hình npm workspaces, khởi tạo frontend và tích hợp Tailwind/shadcn/ui; đã kiểm dev/render/build/typecheck và bàn phím với Button mẫu. Tiếp theo router/layout theo từng phần nhỏ.
+Chặng 3 bắt đầu tại [CHANG-3.md](CHANG-3.md): đã có cấu trúc, frontend, UI, router/layout và component phản hồi loading/empty/error. Đã kiểm build/typecheck, responsive/bàn phím, retry mô phỏng và loại trang demo khỏi bản build. Tiếp theo form/validation theo từng phần nhỏ, trước khi kết nối dữ liệu thật.
 
 Hoàn thành từng luồng UI → API → database → kiểm chứng rồi mới mở rộng. Mỗi chặng ghi lại vấn đề, lựa chọn, bằng chứng và giới hạn; không đánh dấu xong chỉ vì đã sinh code.

@@ -2,7 +2,7 @@
 
 ## 1. Trạng thái và phạm vi bước đầu
 
-Ngày 2026-11-30: đã tạo cấu trúc thư mục, npm workspaces, frontend React/Vite/TypeScript tối thiểu và tích hợp Tailwind/shadcn/ui với Button mẫu ở bước 9. Backend, contracts và PostgreSQL chưa triển khai. Chặng 3 mới bắt đầu; phần thực hành chặng 2 vẫn còn. Các bước bên dưới ghi rõ trạng thái tại từng mốc.
+Ngày 2026-11-30: đã có cấu trúc, frontend, router/layout và component loading/empty/error cùng trang minh họa ở bước 12. Backend, contracts và PostgreSQL chưa triển khai. Chặng 3 đang làm; phần thực hành chặng 2 vẫn còn. Các bước bên dưới ghi rõ trạng thái tại từng mốc.
 
 Mục tiêu trước mắt là biết code sẽ đặt ở đâu. Các thư mục hiện là chỗ dành sẵn; khi có code đầu tiên trong một thư mục, xóa file .gitkeep tại đó. .gitkeep là file rỗng theo quy ước để Git lưu thư mục, không có chức năng chạy ứng dụng.
 
@@ -292,3 +292,259 @@ Các dependency runtime liên quan hiện có: cn, class-variance-authority, rad
 Vẫn chạy trang bằng npm.cmd run dev:web từ gốc và mở http://127.0.0.1:5173. Server preview dùng kiểm đã được dừng sau khi xong. Dừng ở tích hợp Tailwind/shadcn; bước tiếp là router/layout theo yêu cầu người học.
 
 Cấu trúc thư mục, workspace, frontend khởi tạo và bộ UI đã tạo thành mốc phù hợp để commit/push. Người học tự chạy Git; dist/node_modules không đưa vào commit.
+
+## 10. Router — URL nào hiển thị trang nào?
+
+### 10.1. Phạm vi bước này
+
+Người học đã báo push xong mốc khởi tạo và yêu cầu tiếp từng phần. Bước này chỉ cài React Router và dựng các trang mẫu để kiểm điều hướng. Chưa xây layout chung, form đăng nhập/đăng ký, session, auth guard, Query hoặc API. Việc mở được /workspaces hiện tại không chứng minh đã đăng nhập hay có quyền truy cập dữ liệu.
+
+Đã chọn react-router 8.5.3, phiên bản chính xác trong web/package.json và lockfile. Metadata package yêu cầu Node >=22.22.0 và React/react-dom >=19.2.7; máy hiện có Node 24.14.0, React/react-dom 19.3.1 và @types tương thích. Dùng package react-router theo [hướng dẫn Declarative chính thức](https://reactrouter.com/start/declarative/installation), chưa cần react-router-dom hoặc plugin framework riêng.
+
+### 10.2. Các file và luồng mới
+
+```text
+src/main.tsx
+  → BrowserRouter
+    → App
+      → AppRouter (src/app/router.tsx)
+        → trang tương ứng URL
+```
+
+| File | Trách nhiệm |
+|---|---|
+| src/main.tsx | Bọc App bằng BrowserRouter để các component con dùng được router |
+| src/app/App.tsx | Điểm ghép ứng dụng, hiện gọi AppRouter; không còn state/nút demo UI cũ |
+| src/app/router.tsx | Khai báo Routes/Route và redirect gốc |
+| src/features/auth/pages/LoginPage.tsx | Trang mẫu đăng nhập, có link sang đăng ký/workspace, chưa có form |
+| src/features/auth/pages/RegisterPage.tsx | Trang mẫu tạo tài khoản, có link về đăng nhập |
+| src/features/workspaces/pages/WorkspaceListPage.tsx | Trang mẫu workspace, chưa tải hoặc khẳng định dữ liệu người dùng |
+| src/app/pages/NotFoundPage.tsx | Trang 404 chung cho URL không khớp |
+
+Các page thuộc tính năng nằm trong features. Trang 404 thuộc ứng dụng nói chung nên đặt trong app/pages. Các thư mục có source mới đã bỏ .gitkeep tương ứng.
+
+### 10.3. Bảng đường dẫn
+
+| Đường dẫn | Kết quả hiện tại |
+|---|---|
+| / | Chuyển sang /workspaces bằng Navigate replace |
+| /login | LoginPage |
+| /register | RegisterPage |
+| /workspaces | WorkspaceListPage |
+| URL khác | NotFoundPage nhờ path="*" |
+
+Đây là URL frontend. /login để mở màn hình khác với POST /api/auth/login để gửi dữ liệu đăng nhập theo API.md. Thêm route frontend chưa tạo endpoint backend.
+
+### 10.4. Những thành phần cần hiểu
+
+- **BrowserRouter:** kết nối React với địa chỉ và history của trình duyệt, cung cấp ngữ cảnh router cho cây con. Chỉ bọc một lần tại main.tsx.
+- **Routes:** chọn nhánh Route khớp URL hiện tại.
+- **Route:** ghép path với element cần render. Ví dụ path="/login" đi cùng element={<LoginPage />}.
+- **Navigate:** chuyển URL bằng React. replace thay mục history hiện tại thay vì thêm mục mới; chuyển từ / sang /workspaces không tạo một bước Back thừa quay về / rồi lại redirect.
+- **Link:** tạo liên kết nội bộ, chuyển trang qua router mà không yêu cầu tải document mới cho thao tác click thông thường. Back/Forward vẫn hoạt động.
+
+Button shadcn kết hợp Link như sau:
+
+```tsx
+<Button asChild>
+  <Link to="/login">Đăng nhập</Link>
+</Button>
+```
+
+asChild để Button truyền style/props xuống Link. Kết quả DOM là thẻ a có kiểu nút bấm, không phải button lồng a. Điều hướng dùng Link; nút thực hiện hành động sau này dùng Button với onClick/onSubmit theo ngữ cảnh. Nút “Đăng nhập” hiện tại là liên kết tới trang, chưa gửi thông tin đăng nhập.
+
+Lựa chọn Declarative chỉ phụ trách điều hướng. Khi tới dữ liệu API, vẫn dùng TanStack Query theo stack đã chốt; chưa thêm router loader/action ở bước này. Cách ghép route theo [tài liệu routing](https://reactrouter.com/start/declarative/routing).
+
+### 10.5. Tải lại URL và trang 404
+
+Click Link là điều hướng phía client. Nhưng gõ URL /register trực tiếp hoặc F5 khiến trình duyệt yêu cầu server phục vụ đường dẫn đó; server cần trả index.html để React Router chọn trang. Đã kiểm cơ chế này với Vite preview. Khi deploy Caddy phải cấu hình SPA fallback cho frontend, còn /api vẫn trả response API/404 riêng như THIET-KE.md; chưa có cấu hình deploy trong bước này.
+
+Trang 404 ở đây là UI phía client. Vite preview có thể trả HTTP 200 cho index.html trước khi React hiển thị 404; không coi đây là backend trả mã HTTP 404.
+
+### 10.6. Cách xem và kết quả kiểm
+
+Chạy npm.cmd run dev:web từ gốc, mở http://127.0.0.1:5173. Trang đầu chuyển tới /workspaces. Thử link đăng nhập/đăng ký, Back/Forward, F5 và đường dẫn không tồn tại. Chưa nhập tài khoản vì form/auth sẽ làm sau.
+
+Đã kiểm bản build qua preview 127.0.0.1:4173:
+
+- build:web đạt, bao gồm typecheck browser/config; npm ls không lỗi dependency.
+- Root chuyển đúng workspace; Tab/Enter kích hoạt link đăng nhập, click chuyển sang đăng ký. performance.timeOrigin không đổi giữa các thao tác Link, xác nhận không tải lại document.
+- Back/Forward đúng trang; reload /register và nhập trực tiếp /login vẫn render đúng.
+- URL lạ hiển thị 404 và link quay lại workspace hoạt động. Không thấy console error/warning trong các trang đã kiểm.
+
+Đây là smoke thủ công, chưa có suite test tự động. Đã dừng server preview do lượt này khởi động; giữ nguyên dev server nếu người học đang chạy. Bước tiếp theo là layout chung, rồi mới mở rộng giao diện/nghiệp vụ; chưa đánh dấu hoàn tất chặng 3 hoặc phần auth.
+
+## 11. Layout — khung chung, nội dung thay đổi
+
+### 11.1. Vấn đề cần giải quyết
+
+Ở bước router, mỗi trang tự có main, padding và khung nội dung. Khi thêm nhiều trang ứng dụng, nếu từng trang tự viết header/sidebar thì dễ bị lặp và khác nhau. Layout giữ phần khung chung; page chỉ giữ nội dung riêng của trang.
+
+Đã tạo hai file trong src/app/layouts:
+
+| File | Dùng cho | Chứa gì? |
+|---|---|---|
+| AppLayout.tsx | /workspaces, sau này các màn hình ứng dụng | Header TeamBoard, link đăng nhập, điều hướng Workspace và main |
+| AuthLayout.tsx | /login, /register | Thương hiệu, mô tả chung và main dạng khung gọn ở giữa |
+
+AppLayout là tên khung giao diện, chưa có nghĩa route đã được xác thực. Nút đăng nhập chỉ điều hướng tới trang mẫu; chưa có avatar, logout, tên/role giả hoặc logic phiên. Chỉ đặt link đã có route; không thêm menu project/task chưa triển khai.
+
+### 11.2. Outlet đặt nội dung trang con vào đâu?
+
+router.tsx hiện nhóm các route:
+
+```tsx
+<Route element={<AppLayout />}>
+  <Route path="/" element={<Navigate to="/workspaces" replace />} />
+  <Route path="/workspaces" element={<WorkspaceListPage />} />
+</Route>
+
+<Route element={<AuthLayout />}>
+  <Route path="/login" element={<LoginPage />} />
+  <Route path="/register" element={<RegisterPage />} />
+</Route>
+```
+
+Route cha không có path nên không thêm đoạn URL; nó chỉ cung cấp khung cho các route con. Trong mỗi layout có:
+
+```tsx
+<main id="main-content" tabIndex={-1}>
+  <Outlet />
+</main>
+```
+
+Khi URL là /login, Outlet hiển thị LoginPage; sang /register thì Outlet hiển thị RegisterPage trong cùng AuthLayout. Nếu quên Outlet, khung vẫn có thể xuất hiện nhưng nội dung page con không được render tại đó. Đây là cơ chế layout route của [React Router](https://reactrouter.com/start/declarative/routing).
+
+Luồng cần nhớ:
+
+```text
+BrowserRouter → App → AppRouter
+  /workspaces → AppLayout  → Outlet → WorkspaceListPage
+  /login      → AuthLayout → Outlet → LoginPage
+  /register   → AuthLayout → Outlet → RegisterPage
+  URL lạ      → NotFoundPage độc lập
+```
+
+### 11.3. Phân chia trách nhiệm giữa layout và page
+
+Layout quản lý header/nav, độ rộng, khoảng cách bao ngoài và phần tử main. Page quản lý tiêu đề/mô tả, sau này thêm form, danh sách và trạng thái dữ liệu.
+
+LoginPage, RegisterPage và WorkspaceListPage đã đổi lớp bao ngoài thành section với aria-labelledby nối tới id của h1. Chúng không còn tự tạo main/padding bao ngoài, tránh main lồng main và khoảng cách bị cộng hai lần. Trang 404 vẫn ở ngoài hai layout nên giữ main riêng.
+
+AppLayout giữ link đăng nhập trên header; WorkspaceListPage không lặp lại các link tài khoản. AuthLayout giữ thương hiệu; page auth giữ các link chuyển đăng nhập/đăng ký và về workspace.
+
+### 11.4. NavLink và responsive
+
+Menu Workspace dùng NavLink, là liên kết có thêm trạng thái đang được chọn. Callback className nhận isActive để chọn style secondary hoặc ghost từ buttonVariants. NavLink tự thêm aria-current="page" khi khớp; end yêu cầu khớp hết đường dẫn. Cơ chế theo [tài liệu NavLink](https://reactrouter.com/api/components/NavLink).
+
+Link/ NavLink vẫn tạo thẻ a cho điều hướng. Không tự gắn onClick để đổi URL. Icon LayoutGrid từ lucide-react có aria-hidden vì nhãn Workspace đã cung cấp ý nghĩa; không cài thêm thư viện cho bước layout.
+
+Các utility chính:
+
+- min-h-dvh: khung tối thiểu cao bằng viewport động.
+- flex-1: vùng nội dung nhận khoảng trống còn lại sau header.
+- md:flex: từ breakpoint md trở lên, nav và nội dung nằm cạnh nhau; mobile xếp nav phía trên.
+- md:w-56 và md:shrink-0: giữ độ rộng sidebar desktop.
+- min-w-0 trên main: cho phép main co lại trong flex thay vì đẩy tràn ngang khi có nội dung rộng.
+- max-w-md ở auth: giới hạn khung đăng nhập/đăng ký; px-4 giữ lề mobile.
+
+Chưa cần nút mở/đóng sidebar vì hiện chỉ có một mục điều hướng; mobile hiển thị trực tiếp. Khi có nhiều menu sẽ phát triển tương tác phù hợp ở bước đó.
+
+### 11.5. Bàn phím và landmark
+
+Mỗi layout có link “Đến nội dung chính”, ẩn mặc định và hiện khi focus. Người dùng bàn phím Tab tới link, Enter để bỏ qua header/nav và đưa focus vào main có id="main-content", tabIndex={-1}. Giá trị -1 cho phép nhận focus mà không thêm main vào thứ tự Tab thông thường.
+
+Mỗi trang có đúng một main và một h1. Nav có aria-label riêng để phân biệt điều hướng chính với tài khoản. Các trạng thái active/focus không chỉ dựa vào icon. Đây là nền tảng truy cập bàn phím, chưa phải kiểm toán accessibility đầy đủ hoặc cơ chế tự đổi focus/title sau mọi lần chuyển route.
+
+### 11.6. Kiểm chứng và thứ tự đọc
+
+Đã chạy build:web, bao gồm kiểm TypeScript và build Vite. Kiểm browser qua preview với Chrome headless ở 1280x800 và 360x800:
+
+- Không tràn ngang; sidebar cạnh main ở desktop, nav phía trên ở mobile.
+- Một main, menu Workspace có aria-current đúng; Tab/Enter skip link focus main.
+- Auth không có sidebar, khung rộng 448px ở desktop và 328px ở mobile.
+- Login → register giữ lại DOM main của AuthLayout, chỉ thay page trong Outlet; reload vẫn đúng.
+- 404 riêng và link về workspace hoạt động; không có pageerror/console.error.
+- Đã xem ảnh workspace mobile và login desktop; nội dung/khung không bị cắt hoặc chồng.
+
+Công cụ chụp ảnh browser tích hợp bị treo, nên kiểm bằng Playwright chạy tạm ngoài repo. Không thêm dependency test hoặc script npm cho smoke này; chưa có suite test chạy trong CI. Server preview kiểm thử đã được dừng sau khi xong.
+
+Nên đọc theo thứ tự router.tsx → AppLayout.tsx → AuthLayout.tsx → các page. Tập trung Route cha, Outlet, NavLink và việc page không lặp main/padding của layout. Chạy npm run dev:web tại gốc để xem; npm run dev chỉ tồn tại bên trong apps/web.
+
+Bước tiếp theo là các trạng thái loading/empty/error và component hiển thị liên quan theo từng phần nhỏ, trước khi nối dữ liệu thật. Router + layout là mốc phù hợp để review/commit; người học tự chạy Git.
+
+## 12. Trạng thái giao diện: loading, empty, error và có dữ liệu
+
+### 12.1. Vì sao cần bước này?
+
+Một màn hình danh sách không chỉ có bảng/card khi mọi thứ thành công. Người dùng cần biết ứng dụng đang chờ, đã tải xong nhưng chưa có mục nào, hay không lấy được dữ liệu.
+
+| Trạng thái | Ý nghĩa khi nối API thật | UI tương ứng |
+|---|---|---|
+| loading | Chưa có kết quả, đang chờ lần tải đầu | Thông báo đang tải và spinner |
+| empty | Request thành công, danh sách sau lọc không có mục nào | Giải thích trống và hành động phù hợp nếu có |
+| error | Không hoàn thành việc lấy dữ liệu | Thông báo có ích, retry nếu có thể |
+| success có dữ liệu | Request thành công và có mục | Render danh sách của feature |
+
+Empty không đồng nghĩa lỗi; mất mạng không được biến thành “chưa có workspace”. Sau này background refetch vẫn có thể giữ dữ liệu cũ, không nhất thiết thay cả màn hình bằng spinner. Trang demo hiện minh họa bốn trường hợp đơn giản trước.
+
+### 12.2. Các file đã tạo
+
+| File trong src | Phụ trách |
+|---|---|
+| components/feedback/LoadingState.tsx | Nhận message, hiển thị spinner/thông báo đang tải |
+| components/feedback/EmptyState.tsx | Nhận title, description và action tùy chọn |
+| components/feedback/ErrorState.tsx | Nhận title, description và onRetry tùy chọn |
+| app/pages/UiStatesPage.tsx | Trang demo chọn trạng thái, dữ liệu mẫu và timer giả lập |
+| app/router.tsx | Thêm route demo chỉ trong dev |
+| app/layouts/AppLayout.tsx | Thêm menu Phát triển chỉ trong dev |
+
+components/ui chứa primitive như Button do shadcn cung cấp. components/feedback ghép icon, chữ và Button thành các mẫu phản hồi dùng chung trong ứng dụng. Không cài thêm thư viện cho bước này; vẫn tái sử dụng Button và lucide-react.
+
+Ví dụ cách dùng ErrorState:
+
+```tsx
+<ErrorState
+  title="Không tải được workspace"
+  description="Vui lòng thử lại sau."
+  onRetry={handleRetry}
+/>
+```
+
+ErrorState chỉ biết khi bấm nút thì gọi handleRetry. Nó không biết URL API, không tự fetch, không tự thử lại vô hạn. Khi không truyền onRetry thì không có nút Thử lại. Lỗi quyền/phiên/validation sau này cần xử lý theo loại lỗi; không phải trường hợp nào cũng retry.
+
+EmptyState nhận action kiểu ReactNode để feature truyền nút/link phù hợp với quyền. Chưa có thao tác tạo thật thì không dựng nút “Tạo workspace” không làm gì. Success hiển thị danh sách theo feature, chưa tạo một SuccessState chung vì mỗi loại dữ liệu có cách render khác nhau.
+
+### 12.3. Trang minh họa và giới hạn
+
+Chạy npm run dev:web, mở http://127.0.0.1:5173/dev/ui-states hoặc chọn **Phát triển → Trạng thái giao diện**. Trang luôn ghi rõ là minh họa, không gọi API; tên workspace có nhãn mẫu. Radio chọn một trong bốn trạng thái.
+
+Ở Lỗi, nút Thử lại chuyển sang loading rồi sau 800ms hiển thị hai workspace mẫu. Đây là timer để quan sát luồng UI, không đo tốc độ backend và không chứng minh request nào thành công. /workspaces vẫn là trang chờ triển khai, không lấy hai mục mẫu này làm dữ liệu người dùng.
+
+Route/menu được bọc bởi import.meta.env.DEV. [Vite](https://vite.dev/guide/env-and-mode) thay biến này khi build, nên demo không được đăng ký trong build production thông thường. Preview phục vụ bản build sẽ thấy 404 nếu mở /dev/ui-states. Điều kiện dev chỉ phục vụ tách trang học, không phải kiểm quyền/bảo mật dữ liệu.
+
+### 12.4. useState và timer cleanup
+
+UiStatesPage có state là loading/empty/error/success; mỗi giá trị chọn một nhánh JSX để render component tương ứng. Type DemoState lấy từ danh sách lựa chọn bằng as const để TypeScript giới hạn các giá trị hợp lệ.
+
+isRetrying đánh dấu đang giả lập lần thử lại. useEffect chỉ tạo timer khi biến này true, rồi trả hàm cleanup gọi clearTimeout. Khi người dùng chọn trạng thái khác hoặc rời trang, timer được dọn; kết quả cũ không tự ghi đè lựa chọn mới. Cơ chế setup/cleanup theo [React useEffect](https://react.dev/reference/react/useEffect). Chưa dùng effect này làm cơ chế fetch chung; dữ liệu API sau này do TanStack Query quản lý theo stack.
+
+### 12.5. Thông báo và bàn phím
+
+Loading/empty và kết quả tải mẫu dùng role=status để thông báo nhẹ. Lỗi dùng role=alert cho nội dung cần chú ý; Button retry nằm riêng khỏi vùng alert. Icon có aria-hidden vì đã có chữ mô tả; spinner chỉ quay với motion-safe, tôn trọng tùy chọn giảm chuyển động.
+
+Radio native có fieldset/legend và label, dùng được bằng bàn phím. Nút retry có type=button để không vô tình submit nếu tái sử dụng trong form. Không hiển thị Error.message/SQL/stack thô cho người dùng; nơi dùng component phải chọn thông điệp công khai phù hợp.
+
+### 12.6. Kiểm chứng và bước tiếp theo
+
+Đã chạy build:web (gồm typecheck) và script Playwright tạm ngoài repo, Chrome headless ở 1280x800/360x800:
+
+- Chọn đủ bốn trạng thái, kiểm text/role và hai mục dữ liệu mẫu.
+- Enter trên nút retry chuyển loading → success; chọn empty khi đang retry không bị timer cũ ghi đè.
+- Chế độ reduced-motion không quay spinner, giao diện không tràn ngang; đã xem ảnh lỗi mobile.
+- Không gọi /api và không có console.error/pageerror.
+- Trang workspace không có bộ radio demo. Preview production không có menu dev, route demo vào trang 404.
+
+Không thêm dependency hoặc suite test vào repo trong bước này. Script/ảnh kiểm ở thư mục tạm; chỉ dừng preview được tạo để kiểm, giữ dev server người học đang chạy.
+
+Thứ tự đọc: UiStatesPage.tsx để thấy state chọn UI → ba component feedback để hiểu props → điều kiện DEV trong router/layout. Bước tiếp theo là form/validation React Hook Form + Zod theo từng phần nhỏ; chưa có auth thật. Sau khi đọc/review, router + layout + UI states là mốc phù hợp commit/push bằng lệnh người học tự chạy.

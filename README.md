@@ -4,7 +4,7 @@ Dự án bài 15: website fullstack quản lý dự án và công việc nhóm, 
 
 ## Trạng thái
 
-Đã hoàn thành đặc tả và thiết kế ban đầu của chặng 1. Chặng 2 đã soạn đủ thiết kế phần 1–5: dữ liệu, transaction/phiên/CSRF, hợp đồng API và kế hoạch seed/migration/kiểm chứng. Phần thực hành chặng 2 còn chờ triển khai. Chặng 3 đã có npm workspaces, frontend React/Vite/TypeScript, Tailwind và shadcn/ui với Button mẫu; đã kiểm typecheck/build và thao tác bàn phím trên trình duyệt. Backend, database và các tính năng nghiệp vụ chưa triển khai.
+Đã hoàn thành đặc tả và thiết kế ban đầu của chặng 1. Chặng 2 đã soạn đủ thiết kế phần 1–5: dữ liệu, transaction/phiên/CSRF, hợp đồng API và kế hoạch seed/migration/kiểm chứng. Phần thực hành chặng 2 còn chờ triển khai. Chặng 3 có frontend, router/layout và component loading/empty/error với trang minh họa riêng; đã kiểm typecheck/build và tương tác/responsive trên trình duyệt. Backend, database và các tính năng nghiệp vụ chưa triển khai.
 
 Bản đầu tập trung login, workspace/thành viên/lời mời, project, task list và quyền. Kanban/file/thông báo/realtime phát triển sau. Thiết kế cơ sở: React/TypeScript/Tailwind, Node/Express, PostgreSQL/Drizzle, phiên cookie database, proxy Caddy.
 
@@ -50,7 +50,9 @@ Máy đã có node_modules sau bước khởi tạo thì chỉ cần:
 npm.cmd run dev:web
 ```
 
-Mở http://127.0.0.1:5173; dừng bằng Ctrl+C. Trang hiện có tiêu đề, mô tả và Button mẫu “Kiểm tra giao diện”; bấm nút sẽ hiện phản hồi local, chưa gọi API. Cổng đang dùng thì lệnh báo lỗi, không tự đổi cổng.
+Mở http://127.0.0.1:5173; dừng bằng Ctrl+C. Đường dẫn / chuyển tới /workspaces trong AppLayout có header/điều hướng; /login và /register dùng AuthLayout gọn ở giữa, URL khác vào trang 404 riêng. Đây vẫn là trang mẫu, chưa có form, phiên đăng nhập, kiểm quyền hoặc dữ liệu API. Cổng đang dùng thì lệnh báo lỗi, không tự đổi cổng.
+
+Khi chạy dev, vào mục **Phát triển → Trạng thái giao diện** hoặc http://127.0.0.1:5173/dev/ui-states để xem loading/empty/error/có dữ liệu mẫu. Nút Thử lại mô phỏng tải 0,8 giây; không gửi request API. Route và menu minh họa không có trong bản build production; /workspaces không dùng dữ liệu mẫu này.
 
 ```bash
 npm.cmd run typecheck:web
@@ -58,7 +60,7 @@ npm.cmd run build:web
 npm.cmd run preview:web
 ```
 
-typecheck kiểm TypeScript; build chạy typecheck rồi xuất apps/web/dist; preview xem bản đã build tại http://127.0.0.1:4173. Chưa có script test/backend. Phiên bản chính: React/react-dom 19.3.1, Vite 8.4.0, plugin React 6.3.0, TypeScript 7.0.2, Tailwind 4.3.5 và CLI shadcn 4.23.1; dependency được ghi chính xác trong package.json và lockfile. Xem CHANG-3 mục 8–9 để hiểu file khởi động và tích hợp UI. Router/form sẽ làm ở bước sau.
+typecheck kiểm TypeScript; build chạy typecheck rồi xuất apps/web/dist; preview xem bản đã build tại http://127.0.0.1:4173. Chưa có script test/backend. Phiên bản chính: React/react-dom 19.3.1, Vite 8.4.0, plugin React 6.3.0, TypeScript 7.0.2, Tailwind 4.3.5, CLI shadcn 4.23.1 và React Router 8.5.3; dependency được ghi chính xác trong package.json và lockfile. Xem CHANG-3 mục 8–12 để hiểu code hiện tại. Bước tiếp theo là form/validation; API làm sau.
 
 shadcn dùng components.json trong apps/web và lưu mã tại src/components/ui. Khi cần thêm component, từ gốc teamboard chạy (ví dụ, chưa cần chạy ngay):
 

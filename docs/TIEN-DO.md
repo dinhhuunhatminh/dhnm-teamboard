@@ -1,6 +1,6 @@
 # Tiến độ và bàn giao phiên
 
-Cập nhật: 2026-11-30 (giờ Việt Nam).
+Cập nhật: 2026-12-01 (giờ Việt Nam).
 
 ## Bối cảnh và cách học
 
@@ -11,6 +11,7 @@ Cập nhật: 2026-11-30 (giờ Việt Nam).
 - Người học đã đọc tài liệu chặng 1 và chốt rõ bộ công cụ build/router/API/form/test; sẽ hỏi sâu khi triển khai tới từng phần. Muốn tự chạy Git và được giải thích lệnh.
 - Tiếp tục soạn tài liệu chi tiết, chat tóm tắt ngắn để người học đọc lướt và hỏi thêm khi cần. Báo mốc commit/push khi xong nhóm thay đổi có ý nghĩa; không tự chạy commit/push.
 - Người học đã đọc phần 3, trao đổi thuật ngữ transaction/actor/scope/version/archive/mutation/bootstrap; xác nhận coi phần 3 hoàn tất và yêu cầu sang phần tiếp theo. Không cần bắt đọc lại hoặc thi lại; vẫn giải thích thêm khi được hỏi.
+- Ngày 2026-12-01, người học đã trao đổi useState/useEffect và báo kiểm UI states xong. Yêu cầu cho các bước sau: code giao diện xong phải mở đúng trang hiển thị để xem ngay, giữ server phục vụ việc thử; được dừng server TeamBoard dư thừa đã xác minh. Đã ghi quy tắc vào AGENTS.md; bước tiếp theo vẫn là form/validation, chưa triển khai trong lượt cập nhật sở thích này.
 
 ## Đã hoàn thành
 
@@ -36,10 +37,10 @@ Cập nhật: 2026-11-30 (giờ Việt Nam).
 
 ## Giới hạn hiện tại
 
-- Đã có frontend React/Vite/TypeScript, Tailwind và shadcn Button mẫu; backend/contracts mới có khung. Chưa có database/migration/test nghiệp vụ hoặc cấu hình deploy thực thi. Router/Query/form chưa tích hợp.
+- Đã có frontend/router/layout, component loading/empty/error và trang /dev/ui-states chỉ trong dev; backend/contracts mới có khung. Chưa có auth guard/form, Query/API, database/migration/test nghiệp vụ hoặc cấu hình deploy thực thi. Có smoke layout/UI bằng script tạm, chưa có suite test trong repo.
 - Chưa đo hiệu năng, chưa có backup/restore TeamBoard; NFR là mục tiêu lab.
 - Email lab chưa xác minh, không coi lời mời là cơ chế danh tính sẵn sàng public.
-- Người học đã báo hoàn tất thao tác Git cho phần 3–4 và sau đó phần 5; chưa xác minh lại remote trong lượt này. Các thay đổi cấu trúc chặng 3 chưa commit/push; người học tự chạy Git. Không thay đổi code/data/lộ trình Notes API.
+- Người học đã báo hoàn tất Git phần 3–4, phần 5 và sau đó push mốc khởi tạo/workspaces/frontend/Tailwind/shadcn. Đây là xác nhận từ người học, không phải kiểm remote mới. Các thay đổi router hiện tại chưa commit/push; người học tự chạy Git. Không thay đổi code/data/lộ trình Notes API.
 
 ## Tiếp theo
 
@@ -66,7 +67,15 @@ Bước tiếp theo:
 7. Kiểm thực tế: npm.cmd run build:web exit 0, bao gồm hai lệnh tsc --noEmit cho browser và vite.config.ts; Vite build sinh dist thành công. Dev server chạy 127.0.0.1:5173; trình duyệt render h1 TeamBoard, mô tả tiếng Việt, CSS đúng, không có Vite error overlay. Chưa có test tự động cho nghiệp vụ. Server kiểm thử đã được dừng sau smoke; người học tự chạy dev:web theo README.
 8. Người học bổ sung shadcn/ui và yêu cầu cài cùng Tailwind: đã cài tailwindcss/@tailwindcss/vite 4.3.5, shadcn CLI 4.23.1, cấu hình new-york/neutral/Radix và CSS variables. Đã có components.json, alias @/* → ./src/* cho TypeScript và Vite, lib/utils.ts re-export cn. CLI chính thức sinh components/ui/button.tsx, chỉnh import cn qua alias local; dependency chính xác và một lockfile gốc. Đã bỏ marker rỗng ở ui/lib.
 9. App có Button kiểm tích hợp và phản hồi local; không có API hoặc chức năng nghiệp vụ. npm.cmd run build:web (gồm typecheck) đạt, npm ls không lỗi. Preview browser: Button cao 36px, màu theo token, main padding 32px; Tab focus có ring 3px, Enter hiện “Nút bấm hoạt động.”, không có console error/warning. Đây là smoke thủ công, chưa có suite test tự động. Preview kiểm thử đã dừng.
-10. Bước tiếp theo khi người học yêu cầu: router/layout từng phần. Chi tiết UI ở CHANG-3 mục 9. Nhóm cấu trúc/workspaces/frontend/Tailwind/shadcn đã là mốc phù hợp commit/push; người học tự chạy Git, không tự commit/push.
+10. Người học đã đọc phân tích cây thư mục, cva/variants của Button và báo push xong mốc khởi tạo. Theo yêu cầu tiếp từng phần, đã cài react-router 8.5.3 chính xác sau đối chiếu docs/engines/peerDependencies; dùng Declarative mode, không có data loaders.
+11. main.tsx bọc BrowserRouter, App.tsx gọi AppRouter ở app/router.tsx. / → /workspaces bằng Navigate replace; /login, /register, /workspaces là trang mẫu trong features; * là app/pages/NotFoundPage. Đã bỏ .gitkeep ở auth/workspaces. Các Button asChild bọc Link, render thẻ a; bỏ state/nút demo cũ khỏi App. Chưa có layout chung, auth guard, form, session hoặc dữ liệu thật.
+12. Kiểm thực tế: build:web/typecheck đạt; npm ls không lỗi. Preview browser kiểm root redirect, Tab/Enter từ workspace sang login, click register giữ nguyên performance.timeOrigin (không tải lại document), Back/Forward, reload register, truy cập URL login trực tiếp, URL lạ vào 404 và link quay về workspace. Không có console error/warning ở các trang đã kiểm; đã dừng preview của lượt này, không đụng dev server của người học. Đây là smoke thủ công, chưa thêm suite test.
+13. Người học đã hiểu router/Link và yêu cầu tiếp: tạo app/layouts/AppLayout.tsx (header, đăng nhập, NavLink Workspace, sidebar desktop/nav trên mobile) và AuthLayout.tsx (khung auth max-w-md). Hai layout route không path trong router.tsx, render trang con qua Outlet; 404 vẫn độc lập. Các page con đổi main sang section có aria-labelledby để không lồng main; layout giữ padding và một main. Có skip link và NavLink aria-current tự động. Chưa có auth/session hoặc bảo vệ route.
+14. Kiểm: build:web/typecheck đạt. Công cụ browser tích hợp bị treo lúc chụp ảnh nên dùng Playwright 1.65.1 qua npm cache tạm, launch Chrome headless riêng; không thêm Playwright vào package/lockfile dự án. Script tạm và screenshot nằm TEMP/teamboard-layout-*. Kiểm đạt ở 1280x800 và 360x800: không tràn ngang, sidebar đúng vị trí, một main, active NavLink, Tab/Enter skip link focus main; chuyển login/register giữ DOM main của AuthLayout, reload register và 404 quay về workspace đúng; không có pageerror/console.error. Đã xem ảnh workspace mobile và auth desktop. Chưa có suite CI/E2E trong repo; đã dừng preview dùng kiểm, không dừng server của người học.
+15. Người học đã hiểu layout/NavLink và yêu cầu tiếp: tạo components/feedback/{LoadingState,EmptyState,ErrorState}. Props chỉ cho nội dung và callback/action; các component không fetch hoặc quyết định quyền. Loading dùng role=status và motion-safe spinner; empty có action tùy chọn, error role=alert và retry tùy chọn, không hiển thị raw Error.
+16. Có app/pages/UiStatesPage.tsx, route /dev/ui-states và menu Phát triển chỉ khi import.meta.env.DEV. Radio chọn loading/empty/error/success, danh sách 2 workspace gắn nhãn mẫu. Retry giả lập 800ms bằng timer có cleanup khi đổi trạng thái/unmount; không API/DB. /workspaces không thay bằng dữ liệu giả. Không thêm dependency hoặc thay package/lockfile trong bước UI state.
+17. Kiểm đạt: build:web/typecheck; Playwright tạm ngoài repo qua Chrome headless tại 1280/360px kiểm đủ 4 trạng thái, retry bằng Enter, chuyển empty trong lúc retry không bị timer cũ ghi đè, reduced-motion không quay spinner, không tràn ngang, không request /api hoặc lỗi browser. Bản preview production: /dev/ui-states vào 404, menu dev không xuất hiện ở workspace. Đã xem ảnh lỗi mobile. Script/ảnh ở TEMP/teamboard-ui-states-*, chưa tạo suite CI trong repo. Dùng dev server có sẵn của người học để kiểm; chỉ dừng preview do lượt này tạo.
+18. Bước tiếp theo khi người học yêu cầu: form/validation React Hook Form + Zod theo từng phần nhỏ; chưa có đăng nhập thật trước khi nối backend. Người học tự chạy Git; router/layout/UI states là mốc commit phù hợp sau đọc/review.
 
 Kiểm bổ sung bản build: preview chạy 127.0.0.1:4173, browser render đúng App/CSS, favicon SVG trả 200, không có console error/warning; đã dừng preview. Có public/favicon.svg và bỏ .gitkeep ở public. git diff --check đạt; dist/node_modules được bỏ qua đúng.
 

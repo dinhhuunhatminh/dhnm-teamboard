@@ -4,9 +4,10 @@
 
 - Đọc `README.md`, `docs/TIEN-DO.md`, `docs/LO-TRINH.md` và `docs/THIET-KE.md` khi bắt đầu phiên mới.
 - Khi học chặng 1, đọc thêm `docs/CHANG-1.md`. Kiểm tra code và file thực tế trước khi kết luận tiến độ.
-- Chặng 2 đang bắt đầu: đọc `docs/CHANG-2.md` và `docs/DU-LIEU.md`. ERD logic chưa phải schema SQL hoàn chỉnh hoặc database đã triển khai.
+- Chặng 2 đã soạn đủ thiết kế phần 1–5: đọc `docs/CHANG-2.md` và `docs/DU-LIEU.md`. ERD logic chưa phải schema SQL hoàn chỉnh hoặc database đã triển khai.
 - Khi làm luồng ghi/auth, đọc `docs/TRANSACTION.md`: MVP khóa workspace trước mọi mutation trong nhóm, kiểm lại quyền sau khóa; session có CSRF token độc lập. Phần 3 đã soạn nhưng chưa triển khai/test thật.
 - Phần 4 đã có `docs/API.md`: nguồn hợp đồng method/path, request/response/error/query chính của MVP. Đối chiếu cùng đặc tả dữ liệu và transaction trước triển khai; không coi bảng route là API đã tồn tại.
+- Phần 5 ở `docs/SEED-MIGRATION-KIEM-CHUNG.md`: đích DB riêng, fixture demo, quy trình migration và ma trận kiểm chứng. Chưa có script thực thi; giữ chặng 2 [~] tới khi có bằng chứng thực hành. Có thể sang chặng 3 khởi tạo theo luồng và hoàn thành các kiểm tra còn thiếu khi triển khai.
 - Đây là dự án bài 15, tiếp nối dự án học backend ở `../notes-api/`. Các bài 0–14 và lộ trình cũ nằm ở đó; chỉ đọc phần cần tham khảo.
 
 ## Cách cộng tác và giảng bài

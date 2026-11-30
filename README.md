@@ -4,7 +4,7 @@ Dự án bài 15: website fullstack quản lý dự án và công việc nhóm, 
 
 ## Trạng thái
 
-Đã hoàn thành đặc tả và thiết kế ban đầu của chặng 1. Chặng 2 đã soạn phần 1–4: dữ liệu, transaction/phiên/CSRF và hợp đồng API; tiếp theo seed/migration và kế hoạch kiểm chứng. Chưa có mã ứng dụng, thư viện, database hoặc lệnh chạy/test.
+Đã hoàn thành đặc tả và thiết kế ban đầu của chặng 1. Chặng 2 đã soạn đủ thiết kế phần 1–5: dữ liệu, transaction/phiên/CSRF, hợp đồng API và kế hoạch seed/migration/kiểm chứng. Phần thực hành chặng 2 còn chờ triển khai. Chưa có mã ứng dụng, thư viện, database hoặc lệnh chạy/test.
 
 Bản đầu tập trung login, workspace/thành viên/lời mời, project, task list và quyền. Kanban/file/thông báo/realtime phát triển sau. Thiết kế cơ sở: React/TypeScript/Tailwind, Node/Express, PostgreSQL/Drizzle, phiên cookie database, proxy Caddy.
 
@@ -20,6 +20,7 @@ Bộ công cụ đã chốt: Vite; React Router (Declarative); TanStack Query + 
 - [Thiết kế dữ liệu](docs/DU-LIEU.md): v0.4, ERD logic, cột/ràng buộc/index bảy bảng và CSRF token phiên; chưa chạy database.
 - [Transaction và phiên](docs/TRANSACTION.md): phần 3, luồng ghi dữ liệu, khóa/cạnh tranh, session/CSRF và kịch bản kiểm chứng.
 - [Hợp đồng API](docs/API.md): phần 4, 34 cặp method/path, request/response, lỗi và query; chưa triển khai endpoint.
+- [Seed, migration và kiểm chứng](docs/SEED-MIGRATION-KIEM-CHUNG.md): phần 5, dữ liệu mẫu, nâng cấp DB giữ dữ liệu cũ và điều kiện nghiệm thu; chưa có script chạy được.
 - [Lộ trình](docs/LO-TRINH.md): 12 chặng bài 15.
 
 Code/bài học nền tảng ở ../notes-api/; lộ trình gốc ../notes-api/LO-TRINH.md. TeamBoard không dùng chung database/secret với Notes API.

@@ -8,6 +8,13 @@
       "when": 1796374015695,
       "tag": "0000_create_users",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796375015874,
+      "tag": "0001_create_sessions",
+      "breakpoints": true
     }
   ]
 }

@@ -40,9 +40,9 @@ describe.skipIf(!testDatabaseUrl)('bảng users trên PostgreSQL thật', () => 
 
   beforeAll(async () => {
     const { rows } = await pool.query<{ db: string }>('SELECT current_database() AS db')
-    // Chốt chặn: không bao giờ migrate/ghi dữ liệu thử vào database không phải test.
+    // Chốt chặn: không bao giờ ghi dữ liệu thử vào database không phải test.
+    // Migration đã được tests/global-setup.ts áp dụng một lần trước khi các file test chạy song song.
     expect(rows[0]!.db).toMatch(/^teamboard_.*_test$/)
-    await runMigrations(pool)
   })
 
   afterEach(async () => {

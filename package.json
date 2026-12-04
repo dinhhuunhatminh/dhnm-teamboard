@@ -6,7 +6,8 @@
     "dev:web": "npm run dev --workspace=@teamboard/web",
     "build:web": "npm run build --workspace=@teamboard/web",
     "typecheck:web": "npm run typecheck --workspace=@teamboard/web",
-    "preview:web": "npm run preview --workspace=@teamboard/web"
+    "preview:web": "npm run preview --workspace=@teamboard/web",
+    "test:web": "npm run test --workspace=@teamboard/web"
   },
   "workspaces": [
     "apps/web",

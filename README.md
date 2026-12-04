@@ -92,7 +92,15 @@ npm.cmd run test:api      # gồm test tích hợp dùng database teamboard_inte
 npm.cmd run build:api     # typecheck + tsc ra apps/api/dist
 ```
 
-Hiện có `GET /api/health/live` và `GET /api/health/ready`; chưa có endpoint nghiệp vụ, auth hay migration. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
+Database và migration (từ thư mục teamboard):
+
+```bash
+npm.cmd run db:generate --workspace=@teamboard/api   # sinh SQL migration mới từ schema (đọc kỹ file trong apps/api/drizzle trước khi chạy)
+npm.cmd run db:migrate --workspace=@teamboard/api    # áp dụng lên teamboard_dev
+npm.cmd run db:migrate:test --workspace=@teamboard/api  # áp dụng lên teamboard_integration_test
+```
+
+Hiện có `GET /api/health/live` và `GET /api/health/ready`, cùng bảng `users`; chưa có endpoint nghiệp vụ hay auth. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
 
 Code/bài học nền tảng ở ../notes-api/; lộ trình gốc ../notes-api/LO-TRINH.md. TeamBoard không dùng chung database/secret với Notes API.
 

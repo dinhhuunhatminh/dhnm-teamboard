@@ -36,5 +36,6 @@
 ## Kiểm chứng
 
 - Frontend: npm.cmd ci để cài từ lockfile, npm.cmd run dev:web để chạy; npm.cmd run typecheck:web để kiểm kiểu, npm.cmd run build:web để kiểm kiểu và build. npm.cmd run preview:web xem dist đã build, không dùng làm server production.
-- Đã kiểm build/typecheck và smoke browser cho router/layout/trạng thái UI, gồm Playwright script tạm ngoài repo. Chưa có suite unit/component/E2E trong repo hoặc backend/database thực thi. Không coi smoke/demo là đã kiểm nghiệp vụ.
+- Đã kiểm build/typecheck và smoke browser cho router/layout/trạng thái UI, gồm Playwright script tạm ngoài repo. Có form login/register (React Hook Form + Zod) và 12 test component Vitest/RTL: `npm.cmd run test:web` từ PowerShell (qua Git Bash test fail do lỗi môi trường chưa rõ). Chưa có E2E, test backend/database thực thi. Không coi smoke/demo là đã kiểm nghiệp vụ.
+- jsdom bị giới hạn 29.1.1 vì Node 24.14.0 (jsdom 30+ cần ≥24.15). Không ghi lại file tiếng Việt bằng Get-Content/WriteAllText mặc định của PowerShell 5.1 (hỏng UTF-8); dùng Edit/Write.
 - Mỗi tính năng cần kiểm tra hành vi phù hợp, gồm các nhánh lỗi và quyền truy cập.

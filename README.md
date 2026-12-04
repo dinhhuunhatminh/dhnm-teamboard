@@ -60,7 +60,7 @@ npm.cmd run build:web
 npm.cmd run preview:web
 ```
 
-typecheck kiểm TypeScript; build chạy typecheck rồi xuất apps/web/dist; preview xem bản đã build tại http://127.0.0.1:4173. Chưa có script test/backend. Phiên bản chính: React/react-dom 19.3.1, Vite 8.4.0, plugin React 6.3.0, TypeScript 7.0.2, Tailwind 4.3.5, CLI shadcn 4.23.1 và React Router 8.5.3; dependency được ghi chính xác trong package.json và lockfile. Xem CHANG-3 mục 8–12 để hiểu code hiện tại. Bước tiếp theo là form/validation; API làm sau.
+typecheck kiểm TypeScript; build chạy typecheck rồi xuất apps/web/dist; preview xem bản đã build tại http://127.0.0.1:4173. Chưa có script test/backend. Phiên bản chính: React/react-dom 19.3.1, Vite 8.4.0, plugin React 6.3.0, TypeScript 7.0.2, Tailwind 4.3.5, CLI shadcn 4.23.1 và React Router 8.5.3; dependency được ghi chính xác trong package.json và lockfile. Xem CHANG-3 mục 8–12 để hiểu code hiện tại. /login và /register đã có form React Hook Form + Zod (validation phía client, submit hợp lệ chưa gọi API). Chạy test component bằng `npm.cmd run test:web` (Vitest + React Testing Library, 12 test cho hai form; chạy từ PowerShell/CMD). Bước tiếp theo là các màn hình nghiệp vụ hoặc nối API khi có backend.
 
 shadcn dùng components.json trong apps/web và lưu mã tại src/components/ui. Khi cần thêm component, từ gốc teamboard chạy (ví dụ, chưa cần chạy ngay):
 
@@ -69,6 +69,17 @@ npm.cmd exec --workspace=@teamboard/web -- shadcn add input
 ```
 
 Review source/dependency/lockfile sau mỗi lần thêm; không thêm toàn bộ component trước khi có nhu cầu.
+
+## Database phát triển (chặng 4)
+
+PostgreSQL chạy trong container riêng, không dùng bản cài trên Windows (cổng 5432) và không dùng chung với notes-api. Bí mật nằm ở `apps/api/.env` (đã gitignore, không có trong Git; máy mới tự tạo theo mẫu biến trong `compose.dev.yml`).
+
+```bash
+docker compose -f compose.dev.yml --env-file apps/api/.env up -d   # khởi động
+docker compose -f compose.dev.yml --env-file apps/api/.env stop    # dừng, giữ dữ liệu
+```
+
+Kết nối từ máy này: 127.0.0.1 cổng 5433, role `teamboard_app`, database `teamboard_dev` và `teamboard_integration_test`. Chưa có bảng nghiệp vụ.
 
 Code/bài học nền tảng ở ../notes-api/; lộ trình gốc ../notes-api/LO-TRINH.md. TeamBoard không dùng chung database/secret với Notes API.
 

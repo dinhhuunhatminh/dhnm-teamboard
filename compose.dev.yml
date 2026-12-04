@@ -1,0 +1,30 @@
+# PostgreSQL chỉ dùng khi phát triển trên máy này. Cấu hình triển khai thật nằm ở deploy/ (chặng 12).
+# Chạy từ thư mục teamboard:
+#   docker compose -f compose.dev.yml --env-file apps/api/.env up -d
+name: teamboard-dev
+
+services:
+  db:
+    image: postgres:17-bookworm
+    container_name: teamboard-dev-db
+    restart: unless-stopped
+    environment:
+      # Tài khoản quản trị chỉ tồn tại trong container này; ứng dụng dùng teamboard_app (tạo bởi init.sh).
+      POSTGRES_USER: teamboard_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?thiếu POSTGRES_ADMIN_PASSWORD trong apps/api/.env}
+      POSTGRES_DB: postgres
+      TEAMBOARD_APP_PASSWORD: ${TEAMBOARD_APP_PASSWORD:?thiếu TEAMBOARD_APP_PASSWORD trong apps/api/.env}
+    ports:
+      # Chỉ máy này truy cập được. 5432 đang do PostgreSQL cài trên Windows giữ.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - teamboard_dev_pgdata:/var/lib/postgresql/data
+      - ./deploy/dev-db/init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teamboard_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  teamboard_dev_pgdata:

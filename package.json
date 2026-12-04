@@ -7,7 +7,11 @@
     "build:web": "npm run build --workspace=@teamboard/web",
     "typecheck:web": "npm run typecheck --workspace=@teamboard/web",
     "preview:web": "npm run preview --workspace=@teamboard/web",
-    "test:web": "npm run test --workspace=@teamboard/web"
+    "test:web": "npm run test --workspace=@teamboard/web",
+    "dev:api": "npm run dev --workspace=@teamboard/api",
+    "build:api": "npm run build --workspace=@teamboard/api",
+    "typecheck:api": "npm run typecheck --workspace=@teamboard/api",
+    "test:api": "npm run test --workspace=@teamboard/api"
   },
   "workspaces": [
     "apps/web",

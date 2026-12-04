@@ -81,6 +81,19 @@ docker compose -f compose.dev.yml --env-file apps/api/.env stop    # dừng, gi�
 
 Kết nối từ máy này: 127.0.0.1 cổng 5433, role `teamboard_app`, database `teamboard_dev` và `teamboard_integration_test`. Chưa có bảng nghiệp vụ.
 
+## Chạy backend (chặng 4, mới có khung và health)
+
+Cần database đang chạy (mục trên) và `apps/api/.env` (mẫu biến ở `apps/api/.env.example`). Từ thư mục teamboard:
+
+```bash
+npm.cmd run dev:api       # chạy với tsx watch tại http://127.0.0.1:3001
+npm.cmd run typecheck:api
+npm.cmd run test:api      # gồm test tích hợp dùng database teamboard_integration_test
+npm.cmd run build:api     # typecheck + tsc ra apps/api/dist
+```
+
+Hiện có `GET /api/health/live` và `GET /api/health/ready`; chưa có endpoint nghiệp vụ, auth hay migration. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
+
 Code/bài học nền tảng ở ../notes-api/; lộ trình gốc ../notes-api/LO-TRINH.md. TeamBoard không dùng chung database/secret với Notes API.
 
 Khi mở phiên Codex mới, mở thư mục teamboard, đọc AGENTS.md và các tài liệu được chỉ dẫn rồi tiếp tục từ TIEN-DO.md. Các tiêu chí sản phẩm chưa phải bằng chứng đã chạy thật.

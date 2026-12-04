@@ -1,9 +1,27 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express'
-import { sendError } from '../lib/api-error.js'
+import { sendError, type ApiErrorCode } from '../lib/api-error.js'
 
 // Đường API không tồn tại trả JSON, không bao giờ trả HTML (docs/API.md mục 1).
 export const notFoundHandler: RequestHandler = (_req, res) => {
-  sendError(res, 404, 'NOT_FOUND')
+  sendError(res, 'NOT_FOUND')
+}
+
+// Lỗi do express.json (body-parser) ném ra, nhận diện bằng error.type. Không echo nội dung body vào thông báo.
+function bodyParserErrorCode(error: unknown): ApiErrorCode | null {
+  const type = (error as { type?: unknown } | null)?.type
+  switch (type) {
+    case 'entity.too.large':
+      return 'BODY_TOO_LARGE'
+    case 'entity.parse.failed':
+    case 'request.aborted':
+    case 'request.size.invalid':
+      return 'INVALID_JSON'
+    case 'encoding.unsupported':
+    case 'charset.unsupported':
+      return 'UNSUPPORTED_MEDIA_TYPE'
+    default:
+      return null
+  }
 }
 
 // Lỗi không lường trước: client chỉ nhận thông báo chung; chi tiết ở log nội bộ kèm request id.
@@ -13,7 +31,14 @@ export function createErrorHandler(logError: (requestId: string, error: unknown)
       next(error)
       return
     }
+
+    const clientErrorCode = bodyParserErrorCode(error)
+    if (clientErrorCode) {
+      sendError(res, clientErrorCode)
+      return
+    }
+
     logError(res.locals.requestId as string, error)
-    sendError(res, 500, 'INTERNAL_ERROR')
+    sendError(res, 'INTERNAL_ERROR')
   }
 }

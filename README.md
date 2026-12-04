@@ -100,7 +100,7 @@ npm.cmd run db:migrate --workspace=@teamboard/api    # áp dụng lên teamboard
 npm.cmd run db:migrate:test --workspace=@teamboard/api  # áp dụng lên teamboard_integration_test
 ```
 
-Hiện có `GET /api/health/live` và `GET /api/health/ready`, cùng bảng `users`; chưa có endpoint nghiệp vụ hay auth. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
+Hiện có `GET /api/health/live` và `GET /api/health/ready`, bảng `users`/`sessions`, repository auth và các middleware bảo vệ (Origin/CORS, JSON, cookie phiên, CSRF); chưa có endpoint auth hay nghiệp vụ. Biến `TRUSTED_FRONTEND_ORIGINS` (mẫu trong `.env.example`) khai báo origin frontend được phép; để trống khi dev thì dùng cổng Vite. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
 
 Code/bài học nền tảng ở ../notes-api/; lộ trình gốc ../notes-api/LO-TRINH.md. TeamBoard không dùng chung database/secret với Notes API.
 

@@ -23,7 +23,7 @@ export function healthRouter(pool: DbPool, readyTimeoutMs = DEFAULT_READY_TIMEOU
       res.json({ data: { ok: true } })
     } catch {
       // Không lộ chi tiết lỗi kết nối cho client.
-      sendError(res, 503, 'TEMPORARILY_UNAVAILABLE')
+      sendError(res, 'TEMPORARILY_UNAVAILABLE')
     } finally {
       clearTimeout(timer)
     }

@@ -24,6 +24,7 @@ const pool = createPool(config.databaseUrl)
 
 const app = createApp({
   pool,
+  trustedFrontendOrigins: config.trustedFrontendOrigins,
   logRequest: entry => console.log(JSON.stringify({ level: 'info', msg: 'request', ...entry })),
   logError: (requestId, error) =>
     console.error(

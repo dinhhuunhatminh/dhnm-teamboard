@@ -44,6 +44,42 @@ describe('GET /api/health/ready', () => {
   })
 })
 
+describe('createApp gắn đúng các lớp bảo vệ', () => {
+  const ORIGIN = 'https://app.example.com'
+  const writeHeaders = { Origin: ORIGIN, 'X-TeamBoard-Client': 'web', 'Content-Type': 'application/json' }
+
+  it('mặc định (không khai báo origin) từ chối mọi thao tác ghi', async () => {
+    const res = await request(createApp({ pool: okPool })).post('/api/auth/login').set(writeHeaders).send({})
+
+    expect(res.status).toBe(403)
+    expect(res.body.error.code).toBe('ORIGIN_NOT_ALLOWED')
+  })
+
+  it('thao tác ghi tới đường chưa có vẫn bị chặn ở lớp bảo vệ trước khi tới 404', async () => {
+    const app = createApp({ pool: okPool, trustedFrontendOrigins: [ORIGIN] })
+
+    expect((await request(app).post('/api/khong-co').send({})).status).toBe(403)
+    expect((await request(app).post('/api/khong-co').set(writeHeaders).send({})).status).toBe(404)
+  })
+
+  it('preflight từ origin được cấu hình nhận 204 kèm CORS', async () => {
+    const res = await request(createApp({ pool: okPool, trustedFrontendOrigins: [ORIGIN] }))
+      .options('/api/auth/login')
+      .set('Origin', ORIGIN)
+      .set('Access-Control-Request-Method', 'POST')
+
+    expect(res.status).toBe(204)
+    expect(res.headers['access-control-allow-origin']).toBe(ORIGIN)
+  })
+
+  it('route health vẫn công khai cho probe không có Origin', async () => {
+    const app = createApp({ pool: okPool, trustedFrontendOrigins: [ORIGIN] })
+
+    expect((await request(app).get('/api/health/live')).status).toBe(200)
+    expect((await request(app).get('/api/health/ready')).status).toBe(200)
+  })
+})
+
 describe('quy ước chung của API', () => {
   it('mọi response có X-Request-Id và Cache-Control no-store, khớp requestId trong lỗi', async () => {
     const res = await request(createApp({ pool: okPool })).get('/api/khong-ton-tai')

@@ -2,6 +2,15 @@ import { z } from 'zod'
 
 const DEFAULT_DEV_ORIGINS = 'http://127.0.0.1:5173,http://localhost:5173'
 
+// Số nguyên trong khoảng [min, max], mặc định fallback. Thông báo chỉ nêu tên biến, không in giá trị.
+const integerEnv = (name: string, min: number, max: number, fallback: number) =>
+  z
+    .string()
+    .regex(/^\d{1,6}$/, `${name} phải là số nguyên không âm`)
+    .transform(Number)
+    .pipe(z.number().int().min(min, `${name} phải từ ${min} đến ${max}`).max(max, `${name} phải từ ${min} đến ${max}`))
+    .default(fallback)
+
 // Thông báo lỗi chỉ nêu TÊN biến và quy tắc, không bao giờ in giá trị (DATABASE_URL chứa mật khẩu).
 const envSchema = z.object({
   NODE_ENV: z
@@ -19,6 +28,11 @@ const envSchema = z.object({
     .regex(/^postgres(ql)?:\/\//, 'DATABASE_URL phải bắt đầu bằng postgres:// hoặc postgresql://'),
   // Danh sách origin của frontend được phép gọi API, ngăn cách bằng dấu phẩy (docs/TRANSACTION.md mục 8).
   TRUSTED_FRONTEND_ORIGINS: z.string().optional(),
+  // Số lớp reverse proxy đứng trước server (Caddy = 1). 0 = không tin X-Forwarded-For, dùng IP kết nối trực tiếp.
+  // Đặt sai sẽ làm giới hạn tần suất dùng nhầm IP: quá cao cho phép giả mạo IP, quá thấp gom mọi người về IP của proxy.
+  TRUST_PROXY: integerEnv('TRUST_PROXY', 0, 10, 0),
+  RATE_LIMIT_GENERAL_PER_MINUTE: integerEnv('RATE_LIMIT_GENERAL_PER_MINUTE', 1, 100_000, 120),
+  RATE_LIMIT_AUTH_PER_MINUTE: integerEnv('RATE_LIMIT_AUTH_PER_MINUTE', 1, 100_000, 10),
 })
 
 export type AppConfig = {
@@ -28,6 +42,8 @@ export type AppConfig = {
   databaseUrl: string
   trustedFrontendOrigins: string[]
   sessionCookie: { name: string; secure: boolean }
+  trustProxy: number
+  rateLimit: { generalPerMinute: number; authPerMinute: number }
 }
 
 export class ConfigError extends Error {
@@ -118,5 +134,10 @@ export function loadConfig(source: NodeJS.ProcessEnv): AppConfig {
     databaseUrl: env.DATABASE_URL,
     trustedFrontendOrigins: origins,
     sessionCookie: sessionCookieFor(env.NODE_ENV),
+    trustProxy: env.TRUST_PROXY,
+    rateLimit: {
+      generalPerMinute: env.RATE_LIMIT_GENERAL_PER_MINUTE,
+      authPerMinute: env.RATE_LIMIT_AUTH_PER_MINUTE,
+    },
   }
 }

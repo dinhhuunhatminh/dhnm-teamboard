@@ -14,6 +14,8 @@ describe('loadConfig', () => {
       databaseUrl: validUrl,
       trustedFrontendOrigins: ['http://127.0.0.1:5173', 'http://localhost:5173'],
       sessionCookie: { name: 'teamboard_session_dev', secure: false },
+      trustProxy: 0,
+      rateLimit: { generalPerMinute: 120, authPerMinute: 10 },
     })
   })
 
@@ -105,6 +107,38 @@ describe('TRUSTED_FRONTEND_ORIGINS', () => {
     expect(() => load('http://app.example.com', 'production')).toThrow(/https/)
     expect(load('https://app.example.com', 'production').trustedFrontendOrigins).toEqual(['https://app.example.com'])
   })
+})
+
+describe('TRUST_PROXY và giới hạn tần suất', () => {
+  const load = (extra: Record<string, string>) => loadConfig({ DATABASE_URL: validUrl, ...extra })
+
+  it('đọc giá trị tùy chỉnh', () => {
+    const config = load({ TRUST_PROXY: '1', RATE_LIMIT_GENERAL_PER_MINUTE: '300', RATE_LIMIT_AUTH_PER_MINUTE: '5' })
+
+    expect(config.trustProxy).toBe(1)
+    expect(config.rateLimit).toEqual({ generalPerMinute: 300, authPerMinute: 5 })
+  })
+
+  it('mặc định không tin X-Forwarded-For (TRUST_PROXY=0)', () => {
+    expect(load({}).trustProxy).toBe(0)
+  })
+
+  const invalid: Record<string, Record<string, string>> = {
+    'TRUST_PROXY âm': { TRUST_PROXY: '-1' },
+    'TRUST_PROXY quá lớn': { TRUST_PROXY: '11' },
+    'TRUST_PROXY không phải số': { TRUST_PROXY: 'true' },
+    'TRUST_PROXY là số thực': { TRUST_PROXY: '1.5' },
+    'giới hạn chung bằng 0': { RATE_LIMIT_GENERAL_PER_MINUTE: '0' },
+    'giới hạn auth bằng 0': { RATE_LIMIT_AUTH_PER_MINUTE: '0' },
+    'giới hạn auth không phải số': { RATE_LIMIT_AUTH_PER_MINUTE: 'nhieu' },
+    'giới hạn chung quá lớn': { RATE_LIMIT_GENERAL_PER_MINUTE: '100001' },
+  }
+  for (const [name, env] of Object.entries(invalid)) {
+    it(`từ chối: ${name}`, () => {
+      expect(() => load(env)).toThrow(ConfigError)
+      expect(() => load(env)).toThrow(/TRUST_PROXY|RATE_LIMIT/)
+    })
+  }
 })
 
 describe('cookie phiên theo môi trường', () => {

@@ -16,6 +16,7 @@ const errors = {
   ALREADY_AUTHENTICATED: { status: 409, message: 'Bạn đang đăng nhập, hãy đăng xuất trước khi đổi tài khoản' },
   BODY_TOO_LARGE: { status: 413, message: 'Nội dung gửi lên quá lớn' },
   UNSUPPORTED_MEDIA_TYPE: { status: 415, message: 'Chỉ chấp nhận application/json' },
+  RATE_LIMITED: { status: 429, message: 'Bạn thao tác quá nhanh, vui lòng thử lại sau' },
   INTERNAL_ERROR: { status: 500, message: 'Đã xảy ra lỗi hệ thống' },
   TEMPORARILY_UNAVAILABLE: { status: 503, message: 'Dịch vụ tạm thời chưa sẵn sàng' },
 } as const

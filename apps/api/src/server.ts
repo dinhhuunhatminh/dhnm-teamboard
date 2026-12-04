@@ -27,6 +27,8 @@ const app = createApp({
   pool,
   auth: { db: createDb(pool), sessionCookie: config.sessionCookie },
   trustedFrontendOrigins: config.trustedFrontendOrigins,
+  trustProxy: config.trustProxy,
+  rateLimit: config.rateLimit,
   logRequest: entry => console.log(JSON.stringify({ level: 'info', msg: 'request', ...entry })),
   logError: (requestId, error) =>
     console.error(

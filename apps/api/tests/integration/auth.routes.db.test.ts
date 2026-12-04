@@ -24,7 +24,10 @@ describe.skipIf(!testDatabaseUrl)('endpoint auth trên PostgreSQL thật', () =>
   const pool = createPool(testDatabaseUrl ?? 'postgres://invalid')
   const db = createDb(pool)
   const sessionCookie = { name: COOKIE, secure: false }
-  const app = createApp({ pool, auth: { db, sessionCookie }, trustedFrontendOrigins: [ORIGIN] })
+  // Giới hạn tần suất được đặt rất cao để file này kiểm hành vi endpoint; việc giới hạn có test riêng
+  // (ratelimit.db.test.ts). Với giá trị mặc định, hàng chục request từ cùng một IP sẽ bị chặn đúng thiết kế.
+  const noLimit = { generalPerMinute: 100_000, authPerMinute: 100_000 }
+  const app = createApp({ pool, auth: { db, sessionCookie }, trustedFrontendOrigins: [ORIGIN], rateLimit: noLimit })
 
   let passwordHash = ''
 
@@ -319,6 +322,7 @@ describe.skipIf(!testDatabaseUrl)('endpoint auth trên PostgreSQL thật', () =>
         pool,
         auth: { db, sessionCookie: { name: '__Host-teamboard_session', secure: true } },
         trustedFrontendOrigins: [ORIGIN],
+        rateLimit: noLimit,
       })
 
       const { setCookie } = await login('prod', prodApp)

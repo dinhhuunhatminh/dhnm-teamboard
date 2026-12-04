@@ -1,4 +1,4 @@
-import { Router, type Response } from 'express'
+import { Router, type RequestHandler, type Response } from 'express'
 import type { Db } from '../../db/client.js'
 import { ApiError } from '../../lib/api-error.js'
 import { parseWith } from '../../lib/validate.js'
@@ -9,9 +9,21 @@ import { loginUser, logoutSession, registerUser } from './auth.service.js'
 
 export type SessionCookieConfig = { name: string; secure: boolean }
 
-export function authRouter(options: { db: Db; sessionCookie: SessionCookieConfig }): Router {
+export function authRouter(options: {
+  db: Db
+  sessionCookie: SessionCookieConfig
+  // Giới hạn riêng cho register và login (chung một bộ đếm cho cả hai).
+  rateLimit?: RequestHandler
+}): Router {
   const { db, sessionCookie } = options
   const router = Router()
+
+  // Gắn ngay trong router (không phải bằng danh sách đường dẫn ở ngoài) để dùng CHÍNH cơ chế khớp đường dẫn
+  // của route: Express không phân biệt hoa thường và dấu / cuối nên /auth/LOGIN vẫn vào route login và vẫn bị đếm.
+  // Đặt trước loadSession để request bị chặn không tốn truy vấn database.
+  if (options.rateLimit) {
+    router.post(['/register', '/login'], options.rateLimit)
+  }
 
   // Thuộc tính cookie theo docs/TRANSACTION.md mục 7: HttpOnly (JavaScript không đọc được),
   // SameSite=Lax, Path=/ và KHÔNG đặt Domain (bắt buộc với tiền tố __Host-). Secure theo môi trường.

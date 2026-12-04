@@ -2,6 +2,12 @@ import express from 'express'
 import type { Db } from './db/client.js'
 import type { DbPool } from './db/pool.js'
 import { createErrorHandler, notFoundHandler } from './middleware/error-handlers.js'
+import {
+  DEFAULT_AUTH_PER_MINUTE,
+  DEFAULT_GENERAL_PER_MINUTE,
+  createRateLimiter,
+  isHealthPath,
+} from './middleware/rate-limit.js'
 import { requestContext, type RequestLogger } from './middleware/request-context.js'
 import { securityMiddleware } from './middleware/security.js'
 import { authRouter, type SessionCookieConfig } from './modules/auth/auth.routes.js'
@@ -13,6 +19,9 @@ type AppDeps = {
   auth?: { db: Db; sessionCookie: SessionCookieConfig }
   // Origin của frontend được phép gọi API. Mặc định rỗng: mọi thao tác ghi đều bị từ chối (an toàn khi quên cấu hình).
   trustedFrontendOrigins?: readonly string[]
+  // Số lớp reverse proxy đứng trước server. Mặc định 0: không tin X-Forwarded-For nên không giả mạo IP được.
+  trustProxy?: number
+  rateLimit?: { generalPerMinute: number; authPerMinute: number }
   logRequest?: RequestLogger
   logError?: (requestId: string, error: unknown) => void
   readyTimeoutMs?: number
@@ -23,19 +32,26 @@ export function createApp({
   pool,
   auth,
   trustedFrontendOrigins = [],
+  trustProxy = 0,
+  rateLimit = { generalPerMinute: DEFAULT_GENERAL_PER_MINUTE, authPerMinute: DEFAULT_AUTH_PER_MINUTE },
   logRequest = () => {},
   logError = () => {},
   readyTimeoutMs,
 }: AppDeps) {
   const app = express()
   app.disable('x-powered-by')
+  // req.ip (dùng làm khóa giới hạn tần suất) chỉ lấy từ X-Forwarded-For khi có proxy tin cậy.
+  app.set('trust proxy', trustProxy)
+
+  const generalLimiter = createRateLimiter({ limit: rateLimit.generalPerMinute, skip: isHealthPath })
+  const authLimiter = createRateLimiter({ limit: rateLimit.authPerMinute })
 
   app.use(requestContext(logRequest))
-  app.use('/api', securityMiddleware({ allowedOrigins: trustedFrontendOrigins }))
+  app.use('/api', securityMiddleware({ allowedOrigins: trustedFrontendOrigins, rateLimiters: [generalLimiter] }))
 
   app.use('/api/health', healthRouter(pool, readyTimeoutMs))
   if (auth) {
-    app.use('/api/auth', authRouter(auth))
+    app.use('/api/auth', authRouter({ ...auth, rateLimit: authLimiter }))
   }
   app.use('/api', notFoundHandler)
 

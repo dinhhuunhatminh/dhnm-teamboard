@@ -100,7 +100,7 @@ npm.cmd run db:migrate --workspace=@teamboard/api    # áp dụng lên teamboard
 npm.cmd run db:migrate:test --workspace=@teamboard/api  # áp dụng lên teamboard_integration_test
 ```
 
-Hiện có `GET /api/health/live` và `GET /api/health/ready`, bảng `users`/`sessions`, repository auth và các middleware bảo vệ (Origin/CORS, JSON, cookie phiên, CSRF); và bốn endpoint auth (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout`); chưa có rate limit, nối frontend hay endpoint nghiệp vụ khác. Biến `TRUSTED_FRONTEND_ORIGINS` (mẫu trong `.env.example`) khai báo origin frontend được phép; để trống khi dev thì dùng cổng Vite. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
+Hiện có `GET /api/health/live` và `GET /api/health/ready`, bảng `users`/`sessions`, repository auth và các middleware bảo vệ (Origin/CORS, JSON, cookie phiên, CSRF); và bốn endpoint auth (`POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/session`, `POST /api/auth/logout`); giới hạn tần suất theo IP (120 request/phút chung, 10/phút cho register+login, trừ health; chỉnh bằng `RATE_LIMIT_*` và `TRUST_PROXY` trong `.env`); chưa nối frontend hay có endpoint nghiệp vụ khác. Biến `TRUSTED_FRONTEND_ORIGINS` (mẫu trong `.env.example`) khai báo origin frontend được phép; để trống khi dev thì dùng cổng Vite. Thiếu hoặc sai cấu hình thì server thoát ngay với thông báo nêu tên biến.
 
 Code/bài học nền tảng ở ../notes-api/; lộ trình gốc ../notes-api/LO-TRINH.md. TeamBoard không dùng chung database/secret với Notes API.
 

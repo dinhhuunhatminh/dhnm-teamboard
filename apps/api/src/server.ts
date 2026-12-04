@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { createApp } from './app.js'
 import { ConfigError, loadConfig } from './config/env.js'
+import { createDb } from './db/client.js'
 import { createPool } from './db/pool.js'
 
 // Chạy từ thư mục apps/api (npm run dev --workspace=@teamboard/api) nên .env nằm ở thư mục hiện tại.
@@ -24,6 +25,7 @@ const pool = createPool(config.databaseUrl)
 
 const app = createApp({
   pool,
+  auth: { db: createDb(pool), sessionCookie: config.sessionCookie },
   trustedFrontendOrigins: config.trustedFrontendOrigins,
   logRequest: entry => console.log(JSON.stringify({ level: 'info', msg: 'request', ...entry })),
   logError: (requestId, error) =>

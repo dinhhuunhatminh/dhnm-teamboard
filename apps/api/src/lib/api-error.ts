@@ -6,10 +6,14 @@ const errors = {
   VALIDATION_ERROR: { status: 400, message: 'Dữ liệu không hợp lệ' },
   INVALID_JSON: { status: 400, message: 'Nội dung JSON không hợp lệ' },
   AUTH_REQUIRED: { status: 401, message: 'Cần đăng nhập' },
+  // Dùng chung cho sai email và sai mật khẩu để không tiết lộ email nào tồn tại.
+  INVALID_CREDENTIALS: { status: 401, message: 'Email hoặc mật khẩu không đúng' },
   ORIGIN_NOT_ALLOWED: { status: 403, message: 'Nguồn truy cập không được phép' },
   CLIENT_HEADER_REQUIRED: { status: 403, message: 'Thiếu thông tin ứng dụng khách' },
   CSRF_INVALID: { status: 403, message: 'Phiên làm việc không hợp lệ, vui lòng tải lại trang' },
   NOT_FOUND: { status: 404, message: 'Không tìm thấy' },
+  EMAIL_TAKEN: { status: 409, message: 'Email này đã được đăng ký' },
+  ALREADY_AUTHENTICATED: { status: 409, message: 'Bạn đang đăng nhập, hãy đăng xuất trước khi đổi tài khoản' },
   BODY_TOO_LARGE: { status: 413, message: 'Nội dung gửi lên quá lớn' },
   UNSUPPORTED_MEDIA_TYPE: { status: 415, message: 'Chỉ chấp nhận application/json' },
   INTERNAL_ERROR: { status: 500, message: 'Đã xảy ra lỗi hệ thống' },
@@ -19,6 +23,18 @@ const errors = {
 export type ApiErrorCode = keyof typeof errors
 
 export type FieldError = { path: string; message: string }
+
+// Lỗi nghiệp vụ mà service/route có thể ném; error handler chung đổi thành response đúng định dạng.
+// Lỗi không phải ApiError được coi là bất ngờ (500, ghi log nội bộ).
+export class ApiError extends Error {
+  constructor(
+    readonly code: ApiErrorCode,
+    readonly fields?: FieldError[],
+  ) {
+    super(code)
+    this.name = 'ApiError'
+  }
+}
 
 // fields chỉ dành cho VALIDATION_ERROR; path là tên field, không bao giờ echo giá trị người dùng nhập.
 export function sendError(res: Response, code: ApiErrorCode, options?: { fields?: FieldError[] }): void {

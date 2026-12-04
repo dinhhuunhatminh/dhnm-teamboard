@@ -9,7 +9,7 @@ Ký hiệu: `[ ]` chưa làm, `[~]` đang làm, `[x]` đã hoàn thành và có 
 - [x] 1. Phân tích yêu cầu và system design ban đầu (đặc tả v1.1 và stack đã chốt; chưa triển khai sản phẩm).
 - [~] 2. Thiết kế dữ liệu và hợp đồng API (đã soạn thiết kế phần 1–5; thực hành schema/migration/seed và kiểm chứng còn chờ code).
 - [~] 3. Dựng frontend có cấu trúc và trải nghiệm sử dụng (có frontend/router/layout, component loading/empty/error và demo dev riêng; đã kiểm build/typecheck/responsive/tương tác, tiếp theo form/validation).
-- [ ] 4. Kết nối dữ liệu frontend–backend.
+- [~] 4. Kết nối dữ liệu frontend–backend (đang làm luồng auth: có khung API, bảng users/sessions, hash mật khẩu, repository và token; chưa có endpoint hay nối frontend).
 - [ ] 5. Đăng nhập thật trên trình duyệt và bảo mật web.
 - [ ] 6. Nhóm, lời mời và phân quyền trong nghiệp vụ.
 - [ ] 7. Kanban, cập nhật đồng thời và tính nhất quán.

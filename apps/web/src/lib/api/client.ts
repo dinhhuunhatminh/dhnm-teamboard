@@ -14,6 +14,9 @@ const KNOWN_CODES = new Set<ApiErrorCode>([
   'FORBIDDEN',
   'NOT_FOUND',
   'EMAIL_TAKEN',
+  'WORKSPACE_ARCHIVED',
+  'ALREADY_ARCHIVED',
+  'NOT_ARCHIVED',
   'ALREADY_AUTHENTICATED',
   'BODY_TOO_LARGE',
   'UNSUPPORTED_MEDIA_TYPE',
@@ -59,7 +62,7 @@ async function readErrorEnvelope(response: Response) {
 // - fetch không tự ném lỗi với HTTP 4xx/5xx nên PHẢI kiểm response.ok;
 // - thao tác ghi tự thêm X-TeamBoard-Client, Content-Type JSON và X-CSRF-Token;
 // - có thời hạn chờ; KHÔNG tự thử lại (thao tác ghi chưa rõ kết quả không được lặp).
-export async function apiFetch<T = void>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+async function apiRequest(path: string, options: ApiRequestOptions): Promise<unknown> {
   const method = options.method ?? 'GET'
   const isWrite = method !== 'GET'
 
@@ -110,8 +113,21 @@ export async function apiFetch<T = void>(path: string, options: ApiRequestOption
   }
 
   // 204 không có body: không parse JSON.
-  if (response.status === 204) return undefined as T
+  if (response.status === 204) return undefined
 
-  const json = (await response.json()) as { data: T }
-  return json.data
+  return response.json()
+}
+
+// Một đối tượng hoặc 204: trả phần `data` của { data }.
+export async function apiFetch<T = void>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const json = await apiRequest(path, options)
+  return json === undefined ? (undefined as T) : (json as { data: T }).data
+}
+
+// Phân trang theo docs/API.md mục 6: list trả { data: [...], meta }.
+export type PageMeta = { page: number; limit: number; total: number; totalPages: number }
+export type Page<T> = { data: T[]; meta: PageMeta }
+
+export async function apiFetchPage<T>(path: string, options: Omit<ApiRequestOptions, 'method' | 'body'> = {}): Promise<Page<T>> {
+  return (await apiRequest(path, options)) as Page<T>
 }

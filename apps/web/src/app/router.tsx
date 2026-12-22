@@ -3,6 +3,7 @@ import { GuestOnly } from '@/features/auth/components/GuestOnly'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { WorkspaceDetailPage } from '@/features/workspaces/pages/WorkspaceDetailPage'
 import { WorkspaceListPage } from '@/features/workspaces/pages/WorkspaceListPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { AppLayout } from './layouts/AppLayout'
@@ -17,6 +18,7 @@ export function AppRouter() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Navigate to="/workspaces" replace />} />
           <Route path="/workspaces" element={<WorkspaceListPage />} />
+          <Route path="/workspaces/:workspaceId" element={<WorkspaceDetailPage />} />
           {import.meta.env.DEV && (
             <Route path="/dev/ui-states" element={<UiStatesPage />} />
           )}

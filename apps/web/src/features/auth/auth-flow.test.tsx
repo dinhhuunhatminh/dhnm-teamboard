@@ -31,6 +31,10 @@ function fakeServer(options: { loggedIn?: boolean; onUnknown?: (call: FetchCall)
       state.loggedIn = false
       return jsonResponse(204)
     }
+    // Trang /workspaces gọi danh sách nhóm: trả trang rỗng đúng dạng của docs/API.md mục 6.
+    if (call.method === 'GET' && call.url.startsWith('/api/workspaces?') && !options.onUnknown) {
+      return jsonResponse(200, { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } })
+    }
     return options.onUnknown ? options.onUnknown(call) : apiErrorResponse(404, 'NOT_FOUND')
   })
   return { state, ...stub }
@@ -82,8 +86,12 @@ describe('guard: trang riêng tư', () => {
 
   it('lỗi mạng khi kiểm phiên KHÔNG bị coi là đăng xuất: hiện lỗi cho người dùng thử lại, rồi vào được', async () => {
     let online = false
-    const { calls } = stubFetch(() =>
-      online ? jsonResponse(200, { data: session }) : Promise.reject(new TypeError('Failed to fetch')),
+    const { calls } = stubFetch(call =>
+      online
+        ? call.url === '/api/auth/session'
+          ? jsonResponse(200, { data: session })
+          : jsonResponse(200, { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } })
+        : Promise.reject(new TypeError('Failed to fetch')),
     )
     const queryClient = createAppQueryClient()
     queryClient.setQueryDefaults(authKeys.session, { retryDelay: 1 })

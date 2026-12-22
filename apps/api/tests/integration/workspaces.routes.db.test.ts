@@ -134,8 +134,6 @@ describe.skipIf(!testDatabaseUrl)('endpoint workspace trên PostgreSQL thật', 
 
     it('tên không hợp lệ bị 400 VALIDATION_ERROR theo từng field và không tạo gì', async () => {
       const an = await actor('an')
-      const before = (await pool.query('SELECT count(*)::int AS n FROM workspaces')).rows[0].n
-
       for (const name of ['', '   ', 'a'.repeat(101), 123, null]) {
         const res = await send('post', an, '/api/workspaces', { name })
         expect(res.status, JSON.stringify(name)).toBe(400)
@@ -146,8 +144,10 @@ describe.skipIf(!testDatabaseUrl)('endpoint workspace trên PostgreSQL thật', 
       expect((await send('post', an, '/api/workspaces', { name: '😀'.repeat(100) })).status).toBe(201)
       expect((await send('post', an, '/api/workspaces', { name: '😀'.repeat(101) })).status).toBe(400)
 
-      const after = (await pool.query('SELECT count(*)::int AS n FROM workspaces')).rows[0].n
-      expect(after - before).toBe(1)
+      // Chỉ đếm nhóm của chính người dùng này (các file test khác chạy song song và cũng tạo nhóm trong cùng database):
+      // 4 yêu cầu sai và 1 yêu cầu 101 emoji không được tạo gì, chỉ còn nhóm 100 emoji.
+      const owned = (await pool.query('SELECT count(*)::int AS n FROM memberships WHERE user_id = $1', [an.id])).rows[0].n
+      expect(owned).toBe(1)
     })
 
     it('field ngoài danh sách (role, id, ownerId) bị từ chối, không âm thầm nhận', async () => {
@@ -166,13 +166,15 @@ describe.skipIf(!testDatabaseUrl)('endpoint workspace trên PostgreSQL thật', 
     })
 
     it('tạo nhóm nguyên tử: lỗi ở bước tạo membership thì không để lại nhóm không có owner', async () => {
-      const before = (await pool.query('SELECT count(*)::int AS n FROM workspaces')).rows[0].n
+      // Đếm theo tên riêng của test này: các file test khác chạy song song và cũng tạo nhóm trong cùng database.
+      const countGhosts = async () =>
+        (await pool.query("SELECT count(*)::int AS n FROM workspaces WHERE name = 'Nhóm ma'")).rows[0].n as number
+      const before = await countGhosts()
 
       // userId không tồn tại: INSERT workspace thành công nhưng INSERT membership vi phạm khóa ngoại.
       await expect(createWorkspace(db, UNKNOWN_ID, 'Nhóm ma')).rejects.toThrow()
 
-      const after = (await pool.query('SELECT count(*)::int AS n FROM workspaces')).rows[0].n
-      expect(after).toBe(before)
+      expect(await countGhosts()).toBe(before)
     })
   })
 

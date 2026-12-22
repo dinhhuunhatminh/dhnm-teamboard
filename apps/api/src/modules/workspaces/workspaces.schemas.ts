@@ -13,7 +13,7 @@ export const workspaceParamsSchema = z.strictObject({
 })
 
 // Số nguyên dạng decimal thuần (không số mũ, số thực, số âm, chuỗi rỗng); không coerce kiểu khác.
-const intString = (name: string, min: number, max: number) =>
+export const intString = (name: string, min: number, max: number) =>
   z
     .string(`${name} phải là số nguyên.`)
     .regex(/^[0-9]{1,9}$/, `${name} phải là số nguyên.`)

@@ -3,6 +3,8 @@ import { Router } from 'express'
 import type { Db } from '../../db/client.js'
 import { parseWith } from '../../lib/validate.js'
 import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware/session.js'
+import { registerInvitationRoutes } from '../invitations/invitations.routes.js'
+import { registerMemberRoutes } from './members.routes.js'
 import { toWorkspacePublic } from './workspaces.dto.js'
 import {
   createWorkspaceBodySchema,
@@ -25,7 +27,7 @@ import {
 
 // Mọi route dưới đây cần đăng nhập; route ghi (POST/PATCH) thêm kiểm CSRF (requireCsrf bỏ qua GET).
 // Origin, kiểu JSON và giới hạn tần suất đã được kiểm ở securityMiddleware cho toàn bộ /api.
-export function workspacesRouter(options: { db: Db; cookieName: string }): Router {
+export function workspacesRouter(options: { db: Db; cookieName: string; frontendOrigin: string }): Router {
   const { db } = options
   const router = Router()
 
@@ -83,6 +85,9 @@ export function workspacesRouter(options: { db: Db; cookieName: string }): Route
     const updated = await restoreWorkspace(db, user.id, workspaceId)
     res.json({ data: toWorkspacePublic(updated.workspace, updated.role) })
   })
+
+  registerMemberRoutes(router, db)
+  registerInvitationRoutes(router, db, options.frontendOrigin)
 
   return router
 }

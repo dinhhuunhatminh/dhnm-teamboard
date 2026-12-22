@@ -29,3 +29,9 @@ export function generateSessionToken(): { token: string; tokenHash: string } {
 export function generateCsrfToken(): string {
   return randomToken()
 }
+
+// Token lời mời có cùng dạng với token đăng nhập (32 byte ngẫu nhiên, hex) và cùng quy tắc: chỉ lưu hash.
+// Token gốc nằm trong acceptUrl, trả cho người mời đúng một lần lúc tạo.
+export function generateInvitationToken(): { token: string; tokenHash: string } {
+  return generateSessionToken()
+}

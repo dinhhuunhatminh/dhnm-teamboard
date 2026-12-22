@@ -2,6 +2,8 @@
 // không phụ thuộc Express, React hay database để cả hai phía dùng được.
 export * from './auth.js'
 export * from './errors.js'
+export * from './invitation.js'
+export * from './member.js'
 export * from './pagination.js'
 export * from './roles.js'
 export * from './text.js'

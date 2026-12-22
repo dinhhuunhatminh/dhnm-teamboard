@@ -4,15 +4,14 @@ import type { Workspace, WorkspaceRole } from '../../db/schema/index.js'
 import { withTransaction, type Tx } from '../../db/transaction.js'
 import { ApiError } from '../../lib/api-error.js'
 import {
-  findMembershipRole,
   findWorkspaceForUser,
   insertMembership,
   insertWorkspace,
   listWorkspacesForUser,
-  lockWorkspace,
   updateWorkspace,
   type WorkspaceWithRole,
 } from './workspaces.repository.js'
+import { withWorkspaceLock } from './workspaces.lock.js'
 import type { ListWorkspacesQuery } from './workspaces.schemas.js'
 
 // Quy tắc nghiệp vụ và phân quyền nằm ở đây (docs/API.md mục 8, docs/TRANSACTION.md mục 2–3).
@@ -46,10 +45,8 @@ function allows(role: WorkspaceRole, requirement: Requirement): boolean {
   return requirement === 'owner' ? role === 'owner' : role === 'owner' || role === 'admin'
 }
 
-// Khung chung cho mọi thay đổi vào một nhóm đã tồn tại (docs/TRANSACTION.md mục 2.2):
-//   1. Khóa dòng nhóm trước: các thay đổi cùng nhóm chạy lần lượt.
-//   2. SAU KHI có khóa mới đọc quyền: nếu trong lúc chờ người khác vừa đổi/xóa quyền của mình thì thấy ngay.
-//   3. Thứ tự kiểm lỗi: không có membership (404) → thiếu quyền (403) → trạng thái nhóm (409) → mới ghi.
+// Khung chung (khóa nhóm, đọc quyền sau khóa) nằm ở workspaces.lock.ts.
+// Thứ tự kiểm lỗi: không có membership (404) → thiếu quyền (403) → trạng thái nhóm (409) → mới ghi.
 async function mutateWorkspace(
   db: Db,
   input: {
@@ -61,15 +58,10 @@ async function mutateWorkspace(
     apply: (tx: Tx, workspace: Workspace) => Promise<Workspace>
   },
 ): Promise<WorkspaceWithRole> {
-  return withTransaction(db, async tx => {
-    const locked = await lockWorkspace(tx, input.workspaceId)
-    const role = locked ? await findMembershipRole(tx, input.workspaceId, input.userId) : null
-    if (!locked || !role) throw new ApiError('NOT_FOUND')
-
+  return withWorkspaceLock(db, input, async (tx, { workspace, role }) => {
     if (!allows(role, input.requires)) throw new ApiError('FORBIDDEN')
-    input.checkState(locked)
-
-    const updated = await input.apply(tx, locked)
+    input.checkState(workspace)
+    const updated = await input.apply(tx, workspace)
     return { workspace: updated, role }
   })
 }

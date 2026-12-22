@@ -15,6 +15,13 @@
       "when": 1796375015874,
       "tag": "0001_create_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797906607030,
+      "tag": "0002_create_workspaces_memberships",
+      "breakpoints": true
     }
   ]
 }

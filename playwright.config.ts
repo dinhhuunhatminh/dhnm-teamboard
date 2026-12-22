@@ -59,7 +59,9 @@ export default defineConfig({
     },
     {
       name: 'web',
-      command: `npx vite --port ${E2E_WEB_PORT} --strictPort`,
+      // --bypass-lock: Vite chặn hai server dev cùng một dự án; E2E cố ý chạy ở cổng riêng song song với server dev
+      // đang mở (5173) nên phải bỏ qua khóa này. Cổng 5174 đã --strictPort nên vẫn không thể đè lên server khác.
+      command: `npx vite --port ${E2E_WEB_PORT} --strictPort --bypass-lock`,
       cwd: 'apps/web',
       url: E2E_WEB_ORIGIN,
       reuseExistingServer: false,

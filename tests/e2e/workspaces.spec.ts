@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { loginViaUi, signUpAndLogin, uniqueEmail } from './support/auth'
-import { addMembership } from './support/db'
+import { joinWorkspace, workspaceHeader } from './support/invitations'
 import {
   createWorkspaceViaApi,
   createWorkspaceViaUi,
@@ -23,7 +23,8 @@ test.describe('Tạo nhóm', () => {
 
     await expect(page).toHaveURL(WORKSPACE_DETAIL_URL)
     await expect(page.getByRole('heading', { name: 'Nhóm Marketing', level: 1 })).toBeVisible()
-    await expect(page.getByText('Chủ sở hữu')).toBeVisible()
+    // Chỉ xét vùng đầu trang: danh sách thành viên bên dưới cũng có chữ "Chủ sở hữu" (chính người tạo nhóm).
+    await expect(workspaceHeader(page)).toContainText('Chủ sở hữu')
 
     await page.getByRole('link', { name: 'Về danh sách nhóm' }).click()
     await expect(listItems(page)).toHaveCount(1)
@@ -266,8 +267,9 @@ test.describe('Giao diện theo vai trò', () => {
     const viewerPage = await viewerContext.newPage()
     await signUpAndLogin(adminPage, adminEmail)
     await signUpAndLogin(viewerPage, viewerEmail)
-    await addMembership(workspaceId, adminEmail, 'admin')
-    await addMembership(workspaceId, viewerEmail, 'viewer')
+    // Đưa hai người vào nhóm bằng đúng luồng mời thật (chủ nhóm tạo lời mời, người đó mở link và nhận).
+    await joinWorkspace(ownerPage, workspaceId, adminPage, adminEmail, 'admin')
+    await joinWorkspace(ownerPage, workspaceId, viewerPage, viewerEmail, 'viewer')
 
     // Admin: thấy nhóm trong danh sách với đúng vai trò, đổi tên được, không có nút lưu trữ.
     await adminPage.goto('/workspaces')

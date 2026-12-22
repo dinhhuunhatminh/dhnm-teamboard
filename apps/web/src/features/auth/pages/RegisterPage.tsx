@@ -1,26 +1,67 @@
-import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { isApiError } from '@/lib/api/errors'
 import { TextField } from '../components/TextField'
+import { describeAuthError } from '../errorMessages'
+import { useRegister } from '../hooks'
 import { registerSchema, type RegisterInput, type RegisterOutput } from '../schemas'
 
 export function RegisterPage() {
-  const [validated, setValidated] = useState(false)
+  const navigate = useNavigate()
+  const registerMutation = useRegister()
+  const [formError, setFormError] = useState<string | null>(null)
+
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<RegisterInput, unknown, RegisterOutput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { email: '', password: '', confirmPassword: '' },
   })
 
-  // Chưa có API đăng ký (chặng 4). Chỉ xác nhận dữ liệu hợp lệ, không tạo tài khoản.
-  function onSubmit() {
-    setValidated(true)
+  // Cờ đổi ngay lập tức (state của React chỉ cập nhật sau khi render lại) để nhiều lần submit liên tiếp chỉ gửi
+  // một request: tạo tài khoản hai lần sẽ cho lần hai nhận EMAIL_TAKEN gây hiểu nhầm.
+  const inFlight = useRef(false)
+
+  async function onSubmit(values: RegisterOutput) {
+    if (inFlight.current) return
+    inFlight.current = true
+    setFormError(null)
+
+    try {
+      // confirmPassword chỉ để người dùng nhập lại, không gửi lên API.
+      await registerMutation.mutateAsync({ email: values.email, password: values.password })
+      // Đăng ký chưa tạo phiên: chuyển sang đăng nhập, điền sẵn email và báo thành công.
+      navigate('/login', { replace: true, state: { registeredEmail: values.email } })
+    } catch (error) {
+      // Giữ nguyên nội dung form để người dùng sửa và gửi lại.
+      if (isApiError(error, 'EMAIL_TAKEN')) {
+        setError('email', { message: 'Email này đã được đăng ký.' }, { shouldFocus: true })
+        return
+      }
+      if (isApiError(error, 'VALIDATION_ERROR')) {
+        let placed = false
+        for (const field of error.fields) {
+          if (field.path === 'email' || field.path === 'password') {
+            setError(field.path, { message: field.message })
+            placed = true
+          }
+        }
+        if (!placed) setFormError('Dữ liệu không hợp lệ. Vui lòng kiểm tra lại.')
+        return
+      }
+      setFormError(describeAuthError(error, 'register'))
+    } finally {
+      inFlight.current = false
+    }
   }
+
+  const pending = registerMutation.isPending
 
   return (
     <section className="space-y-6" aria-labelledby="register-heading">
@@ -29,12 +70,7 @@ export function RegisterPage() {
         <p className="text-muted-foreground">Bắt đầu làm việc cùng nhóm trên TeamBoard.</p>
       </div>
 
-      <form
-        noValidate
-        className="space-y-4"
-        onSubmit={handleSubmit(onSubmit)}
-        onChange={() => setValidated(false)}
-      >
+      <form noValidate className="space-y-4" aria-busy={pending} onSubmit={handleSubmit(onSubmit)}>
         <TextField
           id="register-email"
           label="Email"
@@ -59,12 +95,14 @@ export function RegisterPage() {
           error={errors.confirmPassword?.message}
           {...register('confirmPassword')}
         />
-        <Button type="submit" className="w-full">Tạo tài khoản</Button>
-        {validated && (
-          <p role="status" className="text-sm text-muted-foreground">
-            Dữ liệu hợp lệ. Chưa kết nối API nên chưa tạo tài khoản thật.
+        {formError && (
+          <p role="alert" className="text-sm text-destructive">
+            {formError}
           </p>
         )}
+        <Button type="submit" className="w-full" disabled={pending}>
+          {pending ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
+        </Button>
       </form>
 
       <p className="text-sm text-muted-foreground">

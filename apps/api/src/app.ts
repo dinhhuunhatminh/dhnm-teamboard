@@ -40,6 +40,8 @@ export function createApp({
 }: AppDeps) {
   const app = express()
   app.disable('x-powered-by')
+  // Response API riêng tư không dùng ETag ở MVP (docs/API.md mục 1); Cache-Control: no-store đã đặt ở requestContext.
+  app.set('etag', false)
   // req.ip (dùng làm khóa giới hạn tần suất) chỉ lấy từ X-Forwarded-For khi có proxy tin cậy.
   app.set('trust proxy', trustProxy)
 

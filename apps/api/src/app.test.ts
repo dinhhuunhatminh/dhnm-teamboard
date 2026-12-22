@@ -97,6 +97,16 @@ describe('quy ước chung của API', () => {
     expect(res.body.error.code).toBe('NOT_FOUND')
   })
 
+  it('response JSON không có ETag (docs/API.md mục 1: không ETag cache ở MVP)', async () => {
+    const app = createApp({ pool: okPool })
+
+    for (const path of ['/api/health/live', '/api/health/ready', '/api/khong-ton-tai']) {
+      const res = await request(app).get(path)
+      expect(res.headers.etag).toBeUndefined()
+      expect(res.headers['cache-control']).toBe('no-store')
+    }
+  })
+
   it('không lộ header X-Powered-By', async () => {
     const res = await request(createApp({ pool: okPool })).get('/api/health/live')
 

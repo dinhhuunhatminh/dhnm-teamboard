@@ -1,0 +1,117 @@
+import { ApiClientError, NetworkError, TimeoutError, type ApiErrorCode, type FieldError } from './errors'
+
+const BASE_PATH = '/api'
+const DEFAULT_TIMEOUT_MS = 10_000
+
+const KNOWN_CODES = new Set<ApiErrorCode>([
+  'VALIDATION_ERROR',
+  'INVALID_JSON',
+  'AUTH_REQUIRED',
+  'INVALID_CREDENTIALS',
+  'ORIGIN_NOT_ALLOWED',
+  'CLIENT_HEADER_REQUIRED',
+  'CSRF_INVALID',
+  'FORBIDDEN',
+  'NOT_FOUND',
+  'EMAIL_TAKEN',
+  'ALREADY_AUTHENTICATED',
+  'BODY_TOO_LARGE',
+  'UNSUPPORTED_MEDIA_TYPE',
+  'RATE_LIMITED',
+  'TEMPORARILY_UNAVAILABLE',
+  'INTERNAL_ERROR',
+])
+
+export type ApiRequestOptions = {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  // Thao tác ghi luôn gửi body JSON (rỗng thì {}), theo docs/API.md mục 2.
+  body?: Record<string, unknown>
+  // CSRF token của phiên hiện tại, giữ trong RAM. Bắt buộc với thao tác ghi khi đã đăng nhập.
+  csrfToken?: string
+  signal?: AbortSignal
+  timeoutMs?: number
+}
+
+function parseRetryAfter(header: string | null): number | undefined {
+  if (!header || !/^\d+$/.test(header)) return undefined
+  return Number(header)
+}
+
+// Đọc body lỗi theo định dạng { error: { code, message, fields?, requestId } }. Body không đúng định dạng
+// (HTML của proxy, văn bản thô) trả null, và thông báo thô đó KHÔNG được đưa ra giao diện.
+async function readErrorEnvelope(response: Response) {
+  try {
+    const json: unknown = await response.json()
+    const error = (json as { error?: Record<string, unknown> } | null)?.error
+    if (!error || typeof error.code !== 'string' || typeof error.message !== 'string') return null
+    return {
+      code: error.code,
+      message: error.message,
+      fields: Array.isArray(error.fields) ? (error.fields as FieldError[]) : undefined,
+      requestId: typeof error.requestId === 'string' ? error.requestId : undefined,
+    }
+  } catch {
+    return null
+  }
+}
+
+// Điểm gọi API duy nhất của frontend (docs/THIET-KE.md mục 8.5):
+// - fetch không tự ném lỗi với HTTP 4xx/5xx nên PHẢI kiểm response.ok;
+// - thao tác ghi tự thêm X-TeamBoard-Client, Content-Type JSON và X-CSRF-Token;
+// - có thời hạn chờ; KHÔNG tự thử lại (thao tác ghi chưa rõ kết quả không được lặp).
+export async function apiFetch<T = void>(path: string, options: ApiRequestOptions = {}): Promise<T> {
+  const method = options.method ?? 'GET'
+  const isWrite = method !== 'GET'
+
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (isWrite) {
+    headers['Content-Type'] = 'application/json'
+    headers['X-TeamBoard-Client'] = 'web'
+    if (options.csrfToken) headers['X-CSRF-Token'] = options.csrfToken
+  }
+
+  const timeout = new AbortController()
+  const timer = setTimeout(() => timeout.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout.signal]) : timeout.signal
+
+  let response: Response
+  try {
+    response = await fetch(`${BASE_PATH}${path}`, {
+      method,
+      headers,
+      body: isWrite ? JSON.stringify(options.body ?? {}) : undefined,
+      // include để bài học khác origin cũng rõ ràng; cùng origin thì hành vi giống same-origin.
+      credentials: 'include',
+      signal,
+    })
+  } catch (error) {
+    // Người gọi chủ động hủy (đổi trang, đổi nhóm) thì giữ nguyên lỗi hủy để họ bỏ qua.
+    if (options.signal?.aborted) throw error
+    if (timeout.signal.aborted) throw new TimeoutError()
+    throw new NetworkError()
+  } finally {
+    clearTimeout(timer)
+  }
+
+  if (!response.ok) {
+    const envelope = await readErrorEnvelope(response)
+    const code: ApiErrorCode =
+      envelope && KNOWN_CODES.has(envelope.code as ApiErrorCode) ? (envelope.code as ApiErrorCode) : 'UNKNOWN_ERROR'
+    throw new ApiClientError(
+      response.status,
+      code,
+      envelope ? envelope.message : 'Đã xảy ra lỗi không xác định',
+      {
+        fields: envelope?.fields,
+        requestId: envelope?.requestId,
+        retryAfterSeconds: parseRetryAfter(response.headers.get('Retry-After')),
+      },
+    )
+  }
+
+  // 204 không có body: không parse JSON.
+  if (response.status === 204) return undefined as T
+
+  const json = (await response.json()) as { data: T }
+  return json.data
+}

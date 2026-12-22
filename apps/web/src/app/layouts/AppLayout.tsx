@@ -1,6 +1,7 @@
 import { LayoutGrid } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { Button, buttonVariants } from '@/components/ui/button'
+import { buttonVariants } from '@/components/ui/button'
+import { UserMenu } from '@/features/auth/components/UserMenu'
 import { cn } from '@/lib/utils'
 
 export function AppLayout() {
@@ -19,9 +20,7 @@ export function AppLayout() {
             TeamBoard
           </Link>
           <nav aria-label="Tài khoản">
-            <Button asChild variant="outline" size="sm">
-              <Link to="/login">Đăng nhập</Link>
-            </Button>
+            <UserMenu />
           </nav>
         </div>
       </header>

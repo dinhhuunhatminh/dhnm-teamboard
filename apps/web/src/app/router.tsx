@@ -1,4 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { GuestOnly } from '@/features/auth/components/GuestOnly'
+import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { WorkspaceListPage } from '@/features/workspaces/pages/WorkspaceListPage'
@@ -10,16 +12,22 @@ import { UiStatesPage } from './pages/UiStatesPage'
 export function AppRouter() {
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<Navigate to="/workspaces" replace />} />
-        <Route path="/workspaces" element={<WorkspaceListPage />} />
-        {import.meta.env.DEV && (
-          <Route path="/dev/ui-states" element={<UiStatesPage />} />
-        )}
+      {/* Trang riêng tư: chưa đăng nhập thì chuyển về /login. Quyền thật vẫn do backend kiểm ở mỗi request. */}
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Navigate to="/workspaces" replace />} />
+          <Route path="/workspaces" element={<WorkspaceListPage />} />
+          {import.meta.env.DEV && (
+            <Route path="/dev/ui-states" element={<UiStatesPage />} />
+          )}
+        </Route>
       </Route>
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
+      {/* Trang dành cho khách: đã đăng nhập thì chuyển đi tiếp. */}
+      <Route element={<GuestOnly />}>
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+        </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

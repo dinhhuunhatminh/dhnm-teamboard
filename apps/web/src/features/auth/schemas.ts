@@ -1,6 +1,11 @@
 import { z } from 'zod'
 
 // Quy tắc theo docs/API.md mục 5. Frontend chỉ hỗ trợ nhập liệu; backend vẫn validate độc lập.
+
+// Độ dài mật khẩu tính theo Unicode code point (một emoji = 1) để khớp backend; .length của chuỗi đếm
+// theo đơn vị UTF-16 nên 4 emoji sẽ qua frontend (8 đơn vị) nhưng bị backend từ chối (4 ký tự).
+const codePoints = (value: string) => [...value].length
+
 const emailSchema = z
   .string()
   .trim()
@@ -14,8 +19,8 @@ export const loginSchema = z.object({
   // Mật khẩu không trim: khoảng trắng đầu/cuối là một phần của mật khẩu.
   password: z
     .string()
-    .min(1, 'Vui lòng nhập mật khẩu.')
-    .max(128, 'Mật khẩu tối đa 128 ký tự.'),
+    .refine(value => codePoints(value) >= 1, 'Vui lòng nhập mật khẩu.')
+    .refine(value => codePoints(value) <= 128, 'Mật khẩu tối đa 128 ký tự.'),
 })
 
 export const registerSchema = z
@@ -23,8 +28,8 @@ export const registerSchema = z
     email: emailSchema,
     password: z
       .string()
-      .min(8, 'Mật khẩu cần ít nhất 8 ký tự.')
-      .max(128, 'Mật khẩu tối đa 128 ký tự.'),
+      .refine(value => codePoints(value) >= 8, 'Mật khẩu cần ít nhất 8 ký tự.')
+      .refine(value => codePoints(value) <= 128, 'Mật khẩu tối đa 128 ký tự.'),
     // Chỉ có ở frontend để người dùng nhập lại; không gửi lên API.
     confirmPassword: z.string().min(1, 'Vui lòng nhập lại mật khẩu.'),
   })

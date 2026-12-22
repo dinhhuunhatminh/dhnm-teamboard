@@ -12,6 +12,7 @@ import { requestContext, type RequestLogger } from './middleware/request-context
 import { securityMiddleware } from './middleware/security.js'
 import { authRouter, type SessionCookieConfig } from './modules/auth/auth.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
+import { workspacesRouter } from './modules/workspaces/workspaces.routes.js'
 
 type AppDeps = {
   pool: DbPool
@@ -54,6 +55,7 @@ export function createApp({
   app.use('/api/health', healthRouter(pool, readyTimeoutMs))
   if (auth) {
     app.use('/api/auth', authRouter({ ...auth, rateLimit: authLimiter }))
+    app.use('/api/workspaces', workspacesRouter({ db: auth.db, cookieName: auth.sessionCookie.name }))
   }
   app.use('/api', notFoundHandler)
 

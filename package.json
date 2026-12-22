@@ -2,6 +2,7 @@
   "name": "teamboard",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev:web": "npm run dev --workspace=@teamboard/web",
     "build:web": "npm run build --workspace=@teamboard/web",
@@ -11,11 +12,15 @@
     "dev:api": "npm run dev --workspace=@teamboard/api",
     "build:api": "npm run build --workspace=@teamboard/api",
     "typecheck:api": "npm run typecheck --workspace=@teamboard/api",
-    "test:api": "npm run test --workspace=@teamboard/api"
+    "test:api": "npm run test --workspace=@teamboard/api",
+    "test:e2e": "playwright test"
   },
   "workspaces": [
     "apps/web",
     "apps/api",
     "packages/contracts"
-  ]
+  ],
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
 }

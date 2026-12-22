@@ -6,3 +6,8 @@ coverage/
 .env.*
 !.env.example
 *.log
+# Kết quả chạy Playwright (ảnh chụp, trace, báo cáo HTML) sinh lại được, có thể chứa dữ liệu trang.
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

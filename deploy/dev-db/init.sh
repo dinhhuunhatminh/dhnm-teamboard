@@ -8,7 +8,9 @@ CREATE ROLE teamboard_app LOGIN PASSWORD :'app_pw';
 
 CREATE DATABASE teamboard_dev OWNER teamboard_app;
 CREATE DATABASE teamboard_integration_test OWNER teamboard_app;
+CREATE DATABASE teamboard_e2e_test OWNER teamboard_app;
 
 REVOKE CONNECT ON DATABASE teamboard_dev FROM PUBLIC;
 REVOKE CONNECT ON DATABASE teamboard_integration_test FROM PUBLIC;
+REVOKE CONNECT ON DATABASE teamboard_e2e_test FROM PUBLIC;
 SQL

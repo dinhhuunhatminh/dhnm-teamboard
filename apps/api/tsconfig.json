@@ -9,6 +9,9 @@
     "skipLibCheck": true,
     "verbatimModuleSyntax": true,
     "noEmit": true,
+    "paths": {
+      "@teamboard/contracts": ["../../packages/contracts/src/index.ts"]
+    },
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true

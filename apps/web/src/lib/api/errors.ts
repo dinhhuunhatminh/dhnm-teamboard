@@ -1,28 +1,10 @@
-// Mã lỗi backend (docs/API.md mục 4) mà frontend rẽ nhánh. 'UNKNOWN_ERROR' dành cho phản hồi
-// không đúng định dạng (ví dụ proxy trả HTML 502): không bao giờ hiển thị nội dung thô cho người dùng.
-export type ApiErrorCode =
-  | 'VALIDATION_ERROR'
-  | 'INVALID_JSON'
-  | 'AUTH_REQUIRED'
-  | 'INVALID_CREDENTIALS'
-  | 'ORIGIN_NOT_ALLOWED'
-  | 'CLIENT_HEADER_REQUIRED'
-  | 'CSRF_INVALID'
-  | 'FORBIDDEN'
-  | 'NOT_FOUND'
-  | 'EMAIL_TAKEN'
-  | 'WORKSPACE_ARCHIVED'
-  | 'ALREADY_ARCHIVED'
-  | 'NOT_ARCHIVED'
-  | 'ALREADY_AUTHENTICATED'
-  | 'BODY_TOO_LARGE'
-  | 'UNSUPPORTED_MEDIA_TYPE'
-  | 'RATE_LIMITED'
-  | 'TEMPORARILY_UNAVAILABLE'
-  | 'INTERNAL_ERROR'
-  | 'UNKNOWN_ERROR'
+import type { ApiErrorCode as ContractErrorCode, FieldError } from '@teamboard/contracts'
 
-export type FieldError = { path: string; message: string }
+export type { FieldError }
+
+// Mã lỗi backend (docs/API.md mục 4) lấy từ packages/contracts, thêm 'UNKNOWN_ERROR' dành riêng cho phản hồi
+// không đúng định dạng (ví dụ proxy trả HTML 502): không bao giờ hiển thị nội dung thô cho người dùng.
+export type ApiErrorCode = ContractErrorCode | 'UNKNOWN_ERROR'
 
 // Server đã trả lời với mã lỗi HTTP. Giao diện rẽ nhánh theo `code`, không so chuỗi `message`.
 export class ApiClientError extends Error {

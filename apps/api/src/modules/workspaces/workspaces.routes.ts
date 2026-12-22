@@ -1,8 +1,9 @@
+import type { PageMeta } from '@teamboard/contracts'
 import { Router } from 'express'
 import type { Db } from '../../db/client.js'
 import { parseWith } from '../../lib/validate.js'
 import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware/session.js'
-import { toWorkspacePublic, type PageMeta } from './workspaces.dto.js'
+import { toWorkspacePublic } from './workspaces.dto.js'
 import {
   createWorkspaceBodySchema,
   emptyBodySchema,

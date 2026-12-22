@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Dev, test và build đọc thẳng mã nguồn của contracts (sửa là có hiệu lực ngay, vite build đóng gói luôn vào bundle).
+      '@teamboard/contracts': fileURLToPath(new URL('../../packages/contracts/src/index.ts', import.meta.url)),
     },
   },
   server: {

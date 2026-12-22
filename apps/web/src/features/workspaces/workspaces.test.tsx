@@ -240,6 +240,21 @@ describe('tạo nhóm', () => {
     expect(writes(calls)).toHaveLength(0)
   })
 
+  it('đúng 100 ký tự (emoji tính là 1) thì hợp lệ và được gửi đi: cùng quy tắc với backend', async () => {
+    const { calls } = fakeServer([])
+    const user = userEvent.setup()
+    renderWithProviders(<App />, { entries: ['/workspaces'] })
+    await screen.findByText('Bạn chưa có nhóm nào')
+
+    // 100 emoji = 200 đơn vị UTF-16: nếu đếm bằng .length sẽ bị từ chối oan.
+    await user.click(screen.getByRole('textbox', { name: 'Tên nhóm' }))
+    await user.paste('😀'.repeat(100))
+    await user.click(screen.getByRole('button', { name: 'Tạo nhóm' }))
+
+    await waitFor(() => expect(writes(calls)).toHaveLength(1))
+    expect(screen.queryByText('Tên nhóm tối đa 100 ký tự.')).not.toBeInTheDocument()
+  })
+
   it('server báo lỗi field name: hiện dưới ô nhập và giữ nguyên nội dung đã gõ', async () => {
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })

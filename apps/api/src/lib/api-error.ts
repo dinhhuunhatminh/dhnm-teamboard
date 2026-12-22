@@ -1,8 +1,10 @@
+import type { ApiErrorCode, FieldError } from '@teamboard/contracts'
 import type { Response } from 'express'
 
-// Mã lỗi theo docs/API.md mục 4. Chỉ khai báo mã đang dùng; thêm dần khi có luồng tương ứng.
+// Mã lỗi theo docs/API.md mục 4; DANH SÁCH MÃ nằm ở packages/contracts (dùng chung với frontend).
+// Kiểu Record bắt buộc mỗi mã của contracts phải có status và thông báo ở đây, nên thêm mã mà quên khai báo sẽ lỗi biên dịch.
 // Mỗi mã gắn cố định với một HTTP status để route không thể gửi sai cặp.
-const errors = {
+const errors: Record<ApiErrorCode, { status: number; message: string }> = {
   VALIDATION_ERROR: { status: 400, message: 'Dữ liệu không hợp lệ' },
   INVALID_JSON: { status: 400, message: 'Nội dung JSON không hợp lệ' },
   AUTH_REQUIRED: { status: 401, message: 'Cần đăng nhập' },
@@ -25,11 +27,9 @@ const errors = {
   RATE_LIMITED: { status: 429, message: 'Bạn thao tác quá nhanh, vui lòng thử lại sau' },
   INTERNAL_ERROR: { status: 500, message: 'Đã xảy ra lỗi hệ thống' },
   TEMPORARILY_UNAVAILABLE: { status: 503, message: 'Dịch vụ tạm thời chưa sẵn sàng' },
-} as const
+}
 
-export type ApiErrorCode = keyof typeof errors
-
-export type FieldError = { path: string; message: string }
+export type { ApiErrorCode, FieldError }
 
 // Lỗi nghiệp vụ mà service/route có thể ném; error handler chung đổi thành response đúng định dạng.
 // Lỗi không phải ApiError được coi là bất ngờ (500, ghi log nội bộ).

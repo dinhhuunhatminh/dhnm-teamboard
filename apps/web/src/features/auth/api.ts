@@ -1,9 +1,9 @@
+import type { SessionBootstrap, UserPublic } from '@teamboard/contracts'
 import { apiFetch } from '@/lib/api/client'
 import { isApiError } from '@/lib/api/errors'
 
-// Hình dạng công khai theo docs/API.md mục 3. Khi packages/contracts có schema dùng chung sẽ chuyển sang đó.
-export type UserPublic = { id: string; email: string; createdAt: string }
-export type SessionBootstrap = { user: UserPublic; csrfToken: string; expiresAt: string }
+// Hình dạng công khai (docs/API.md mục 3) khai báo ở packages/contracts; re-export để các nơi khác import từ đây như cũ.
+export type { SessionBootstrap, UserPublic }
 
 // Query key có tiền tố 'auth' để dọn dữ liệu riêng tư mà vẫn giữ trạng thái phiên (xem resetPrivateState).
 export const authKeys = {

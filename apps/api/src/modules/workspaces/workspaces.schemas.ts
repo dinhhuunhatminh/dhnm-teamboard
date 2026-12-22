@@ -1,20 +1,12 @@
+import { codePoints, workspaceNameSchema } from '@teamboard/contracts'
 import { z } from 'zod'
 import { parseWith } from '../../lib/validate.js'
 
-// Quy tắc theo docs/API.md mục 5–6. Đếm độ dài theo Unicode code point để khớp char_length của PostgreSQL.
-const codePoints = (value: string) => [...value].length
-
-// Tên workspace: trim, 1–100. Trim của JavaScript rộng hơn btrim của PostgreSQL (cả tab, xuống dòng, NBSP),
-// nên chuỗi qua được Zod chắc chắn cũng qua CHECK workspaces_name_trimmed của database.
-const workspaceName = z
-  .string('Vui lòng nhập tên nhóm.')
-  .trim()
-  .refine(value => codePoints(value) >= 1, 'Vui lòng nhập tên nhóm.')
-  .refine(value => codePoints(value) <= 100, 'Tên nhóm tối đa 100 ký tự.')
+// Quy tắc theo docs/API.md mục 5–6. Tên workspace nằm ở packages/contracts (dùng chung với frontend).
 
 // strictObject: field ngoài danh sách (role, id, ownerId...) bị từ chối thay vì âm thầm nhận.
-export const createWorkspaceBodySchema = z.strictObject({ name: workspaceName })
-export const updateWorkspaceBodySchema = z.strictObject({ name: workspaceName })
+export const createWorkspaceBodySchema = z.strictObject({ name: workspaceNameSchema })
+export const updateWorkspaceBodySchema = z.strictObject({ name: workspaceNameSchema })
 
 export const workspaceParamsSchema = z.strictObject({
   workspaceId: z.uuid('Mã nhóm không hợp lệ.'),

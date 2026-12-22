@@ -1,29 +1,11 @@
+import { API_ERROR_CODES, type Page } from '@teamboard/contracts'
 import { ApiClientError, NetworkError, TimeoutError, type ApiErrorCode, type FieldError } from './errors'
 
 const BASE_PATH = '/api'
 const DEFAULT_TIMEOUT_MS = 10_000
 
-const KNOWN_CODES = new Set<ApiErrorCode>([
-  'VALIDATION_ERROR',
-  'INVALID_JSON',
-  'AUTH_REQUIRED',
-  'INVALID_CREDENTIALS',
-  'ORIGIN_NOT_ALLOWED',
-  'CLIENT_HEADER_REQUIRED',
-  'CSRF_INVALID',
-  'FORBIDDEN',
-  'NOT_FOUND',
-  'EMAIL_TAKEN',
-  'WORKSPACE_ARCHIVED',
-  'ALREADY_ARCHIVED',
-  'NOT_ARCHIVED',
-  'ALREADY_AUTHENTICATED',
-  'BODY_TOO_LARGE',
-  'UNSUPPORTED_MEDIA_TYPE',
-  'RATE_LIMITED',
-  'TEMPORARILY_UNAVAILABLE',
-  'INTERNAL_ERROR',
-])
+// Mã lỗi mà frontend nhận biết = danh sách của backend (packages/contracts). Mã lạ thành UNKNOWN_ERROR.
+const KNOWN_CODES = new Set<string>(API_ERROR_CODES)
 
 export type ApiRequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
@@ -99,7 +81,7 @@ async function apiRequest(path: string, options: ApiRequestOptions): Promise<unk
   if (!response.ok) {
     const envelope = await readErrorEnvelope(response)
     const code: ApiErrorCode =
-      envelope && KNOWN_CODES.has(envelope.code as ApiErrorCode) ? (envelope.code as ApiErrorCode) : 'UNKNOWN_ERROR'
+      envelope && KNOWN_CODES.has(envelope.code) ? (envelope.code as ApiErrorCode) : 'UNKNOWN_ERROR'
     throw new ApiClientError(
       response.status,
       code,
@@ -125,8 +107,7 @@ export async function apiFetch<T = void>(path: string, options: ApiRequestOption
 }
 
 // Phân trang theo docs/API.md mục 6: list trả { data: [...], meta }.
-export type PageMeta = { page: number; limit: number; total: number; totalPages: number }
-export type Page<T> = { data: T[]; meta: PageMeta }
+export type { Page, PageMeta } from '@teamboard/contracts'
 
 export async function apiFetchPage<T>(path: string, options: Omit<ApiRequestOptions, 'method' | 'body'> = {}): Promise<Page<T>> {
   return (await apiRequest(path, options)) as Page<T>

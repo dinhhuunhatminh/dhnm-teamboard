@@ -11,6 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@teamboard/contracts": "0.0.0",
     "@hookform/resolvers": "7.0.10",
     "@tanstack/react-query": "5.108.4",
     "class-variance-authority": "0.7.1",

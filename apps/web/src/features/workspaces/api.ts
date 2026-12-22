@@ -1,16 +1,8 @@
-import { apiFetch, apiFetchPage, type Page } from '@/lib/api/client'
+import type { Page, Workspace, WorkspaceRole } from '@teamboard/contracts'
+import { apiFetch, apiFetchPage } from '@/lib/api/client'
 
-// Hình dạng công khai theo docs/API.md mục 3. Khi packages/contracts có schema dùng chung sẽ chuyển sang đó.
-export type WorkspaceRole = 'owner' | 'admin' | 'member' | 'viewer'
-export type Workspace = {
-  id: string
-  name: string
-  // Vai trò của NGƯỜI ĐANG GỌI trong nhóm này.
-  role: WorkspaceRole
-  archivedAt: string | null
-  createdAt: string
-  updatedAt: string
-}
+// Hình dạng công khai (docs/API.md mục 3) khai báo ở packages/contracts; re-export để các nơi khác import từ đây như cũ.
+export type { Workspace, WorkspaceRole }
 
 export type ArchiveFilter = 'active' | 'archived' | 'all'
 export type WorkspaceListParams = { page: number; q: string; archive: ArchiveFilter }

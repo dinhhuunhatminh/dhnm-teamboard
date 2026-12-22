@@ -1,3 +1,4 @@
+import type { WorkspaceRole as ContractRole } from '@teamboard/contracts'
 import { sql } from 'drizzle-orm'
 import { check, index, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 import { users } from './users.js'
@@ -7,6 +8,11 @@ import { workspaces } from './workspaces.js'
 // để chỉ có một nguồn sự thật về "ai là owner".
 export const WORKSPACE_ROLES = ['owner', 'admin', 'member', 'viewer'] as const
 export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number]
+
+// Lớp database giữ danh sách riêng (drizzle-kit nạp file này mà không biên dịch gói contracts), nhưng kiểu phải
+// KHỚP với hợp đồng API ở packages/contracts. Hai danh sách lệch nhau thì dòng dưới đây báo lỗi biên dịch.
+const _rolesMatchContract: [WorkspaceRole] extends [ContractRole] ? ([ContractRole] extends [WorkspaceRole] ? true : never) : never = true
+void _rolesMatchContract
 
 export const memberships = pgTable(
   'memberships',

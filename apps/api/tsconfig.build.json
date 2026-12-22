@@ -3,7 +3,9 @@
   "compilerOptions": {
     "noEmit": false,
     "outDir": "dist",
-    "rootDir": "src"
+    "rootDir": "src",
+    // Bản build dùng gói contracts ĐÃ BUILD (packages/contracts/dist) qua package.json exports, không nhúng mã nguồn của nó.
+    "paths": {}
   },
   "include": ["src"],
   "exclude": ["src/**/*.test.ts"]

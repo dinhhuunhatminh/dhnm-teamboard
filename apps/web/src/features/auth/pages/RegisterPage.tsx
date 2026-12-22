@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { isApiError } from '@/lib/api/errors'
 import { TextField } from '../components/TextField'
@@ -11,6 +11,7 @@ import { registerSchema, type RegisterInput, type RegisterOutput } from '../sche
 
 export function RegisterPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const registerMutation = useRegister()
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -37,7 +38,10 @@ export function RegisterPage() {
       // confirmPassword chỉ để người dùng nhập lại, không gửi lên API.
       await registerMutation.mutateAsync({ email: values.email, password: values.password })
       // Đăng ký chưa tạo phiên: chuyển sang đăng nhập, điền sẵn email và báo thành công.
-      navigate('/login', { replace: true, state: { registeredEmail: values.email } })
+      // Giữ nguyên trang người dùng định vào (ví dụ trang nhận lời mời) để sau khi đăng nhập quay lại đúng đó.
+      // LoginPage vẫn lọc qua safeReturnPath nên giá trị lạ không thành chuyển hướng ra ngoài.
+      const from = (location.state as { from?: unknown } | null)?.from
+      navigate('/login', { replace: true, state: { registeredEmail: values.email, from } })
     } catch (error) {
       // Giữ nguyên nội dung form để người dùng sửa và gửi lại.
       if (isApiError(error, 'EMAIL_TAKEN')) {

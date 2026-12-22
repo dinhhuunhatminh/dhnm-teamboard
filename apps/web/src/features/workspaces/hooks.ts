@@ -15,7 +15,7 @@ import {
 } from './api'
 
 // CSRF token của phiên hiện tại nằm trong cache phiên (RAM). Đọc tại thời điểm gửi để luôn dùng bản mới nhất.
-function csrfTokenOf(queryClient: QueryClient): string | undefined {
+export function csrfTokenOf(queryClient: QueryClient): string | undefined {
   return queryClient.getQueryData<SessionBootstrap | null>(authKeys.session)?.csrfToken
 }
 

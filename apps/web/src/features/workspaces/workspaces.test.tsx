@@ -60,6 +60,8 @@ function fakeServer(initial: Workspace[], options: { pageSize?: number } = {}) {
       return jsonResponse(201, { data: created })
     }
 
+    if (/^\/api\/workspaces\/[^/]+\/(members|invitations)$/.test(url.pathname)) return emptyMembersPage()
+
     const match = url.pathname.match(/^\/api\/workspaces\/([^/]+)(\/archive|\/restore)?$/)
     if (match) {
       const found = state.workspaces.find(w => w.id === match[1])
@@ -74,6 +76,9 @@ function fakeServer(initial: Workspace[], options: { pageSize?: number } = {}) {
   })
   return { state, ...stub }
 }
+
+// Trang chi tiết nhóm cũng tải danh sách thành viên và lời mời; các test ở file này không kiểm phần đó nên trả danh sách rỗng.
+const emptyMembersPage = () => jsonResponse(200, { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } })
 
 const writes = (calls: FetchCall[]) => calls.filter(c => c.method !== 'GET')
 const listCalls = (calls: FetchCall[]) => calls.filter(c => c.method === 'GET' && c.url.startsWith('/api/workspaces?'))
@@ -390,6 +395,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let serverRole: WorkspaceRole = 'admin'
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
+      if (/\/(members|invitations)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'PATCH') {
         serverRole = 'viewer'
         return apiErrorResponse(403, 'FORBIDDEN')
@@ -447,6 +453,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let archivedOnServer = false
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
+      if (/\/(members|invitations)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'POST') {
         archivedOnServer = true
         return apiErrorResponse(409, 'ALREADY_ARCHIVED')

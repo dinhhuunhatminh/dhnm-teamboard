@@ -3,6 +3,7 @@ import { GuestOnly } from '@/features/auth/components/GuestOnly'
 import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { AcceptInvitationPage } from '@/features/invitations/AcceptInvitationPage'
 import { WorkspaceDetailPage } from '@/features/workspaces/pages/WorkspaceDetailPage'
 import { WorkspaceListPage } from '@/features/workspaces/pages/WorkspaceListPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -30,6 +31,10 @@ export function AppRouter() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
+      </Route>
+      {/* Trang nhận lời mời: ai cũng mở được (có thể chưa đăng nhập); trang tự xử lý token và đường quay lại. */}
+      <Route element={<AuthLayout />}>
+        <Route path="/invitations/accept" element={<AcceptInvitationPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

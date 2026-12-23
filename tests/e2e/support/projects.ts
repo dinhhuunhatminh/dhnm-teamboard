@@ -31,7 +31,7 @@ export async function createProjectViaApi(
 // Tạo dự án bằng giao diện (đúng như người dùng) từ trang chi tiết nhóm.
 export async function createProjectViaUi(page: Page, name: string, description = ''): Promise<void> {
   await page.getByLabel('Tên dự án').first().fill(name)
-  if (description) await page.getByLabel('Mô tả').first().fill(description)
+  if (description) await page.getByLabel('Mô tả', { exact: true }).first().fill(description)
   await page.getByRole('button', { name: 'Tạo dự án' }).click()
 }
 

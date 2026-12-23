@@ -29,7 +29,7 @@ test.describe('Tạo, xem, sửa, lưu trữ, khôi phục', () => {
     await expect(page).toHaveURL(PROJECT_DETAIL_URL)
     await expect(page.getByRole('heading', { level: 1, name: 'Chiến dịch mùa xuân' })).toBeVisible()
     await page.getByLabel('Tên dự án').fill('Chiến dịch mùa hè')
-    await page.getByLabel('Mô tả').fill('Kế hoạch quý 3')
+    await page.getByLabel('Mô tả', { exact: true }).fill('Kế hoạch quý 3')
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Chiến dịch mùa hè' })).toBeVisible()
 
@@ -41,7 +41,7 @@ test.describe('Tạo, xem, sửa, lưu trữ, khôi phục', () => {
     await page.getByRole('button', { name: 'Lưu trữ dự án' }).click()
     await page.getByRole('button', { name: 'Xác nhận lưu trữ' }).click()
     await expect(page.getByRole('button', { name: 'Khôi phục dự án' })).toBeVisible()
-    await expect(page.getByText('Đã lưu trữ', { exact: true })).toBeVisible()
+    await expect(page.getByText('Đã lưu trữ', { exact: true }).and(page.locator('span'))).toBeVisible()
     await expect(page.getByRole('button', { name: 'Lưu thay đổi' })).toHaveCount(0)
 
     // Danh sách mặc định không hiện dự án đã lưu trữ; chọn "Đã lưu trữ" thì thấy.

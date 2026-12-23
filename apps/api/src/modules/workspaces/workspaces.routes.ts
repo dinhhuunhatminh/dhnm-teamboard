@@ -6,6 +6,7 @@ import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware
 import { registerInvitationRoutes } from '../invitations/invitations.routes.js'
 import { registerMemberRoutes } from './members.routes.js'
 import { registerProjectRoutes } from '../projects/projects.routes.js'
+import { registerTaskRoutes } from '../tasks/tasks.routes.js'
 import { toWorkspacePublic } from './workspaces.dto.js'
 import {
   createWorkspaceBodySchema,
@@ -90,6 +91,7 @@ export function workspacesRouter(options: { db: Db; cookieName: string; frontend
   registerMemberRoutes(router, db)
   registerInvitationRoutes(router, db, options.frontendOrigin)
   registerProjectRoutes(router, db)
+  registerTaskRoutes(router, db)
 
   return router
 }

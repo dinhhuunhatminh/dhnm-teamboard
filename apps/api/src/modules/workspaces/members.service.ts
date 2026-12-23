@@ -9,6 +9,7 @@ import {
   setMemberRole,
   type MemberRow,
 } from './members.repository.js'
+import { unassignTasksOfMember } from '../tasks/tasks.repository.js'
 import { withWorkspaceLock } from './workspaces.lock.js'
 import { findWorkspaceForUser } from './workspaces.repository.js'
 
@@ -59,8 +60,9 @@ export function changeMemberRole(
     // Gửi đúng vai trò hiện tại: thành công, không đổi gì (joinedAt giữ nguyên).
     if (target.role === input.role) return target
 
-    // Lưu ý (nợ kỹ thuật, làm ở mục 8): hạ xuống viewer phải bỏ các task đang giao cho người đó
-    // (docs/TRANSACTION.md mục 4). Hiện chưa có bảng task nên chưa có gì để dọn.
+    // Hạ xuống viewer: viewer không được nhận việc, nên bỏ assignee mọi task của người đó cùng transaction
+    // (docs/TRANSACTION.md mục 4). FK không tự chặn vì vai trò không nằm trong khóa FK. Lên admin/member thì giữ nguyên.
+    if (input.role === 'viewer') await unassignTasksOfMember(tx, input.workspaceId, input.targetUserId)
     await setMemberRole(tx, input.workspaceId, input.targetUserId, input.role)
     return { ...target, role: input.role }
   })
@@ -82,7 +84,9 @@ export function removeMember(
     if (target.role === 'owner') throw new ApiError('OWNER_TRANSFER_REQUIRED')
     if (!canManage(actorRole, target.role)) throw new ApiError('FORBIDDEN')
 
-    // Nợ kỹ thuật như trên: bỏ assignee các task của người bị xóa (mục 8).
+    // Bỏ assignee mọi task của người bị gỡ (kể cả task/project đã lưu trữ) TRƯỚC khi xóa membership: FK RESTRICT
+    // sẽ chặn xóa nếu còn sót, và lỗi ở bước sau thì rollback cả hai.
+    await unassignTasksOfMember(tx, input.workspaceId, input.targetUserId)
     await deleteMembership(tx, input.workspaceId, input.targetUserId)
   })
 }
@@ -91,6 +95,7 @@ export function removeMember(
 export function leaveWorkspace(db: Db, input: { userId: string; workspaceId: string }): Promise<void> {
   return withWorkspaceLock(db, input, async (tx, { role }) => {
     if (role === 'owner') throw new ApiError('OWNER_TRANSFER_REQUIRED')
+    await unassignTasksOfMember(tx, input.workspaceId, input.userId)
     await deleteMembership(tx, input.workspaceId, input.userId)
   })
 }

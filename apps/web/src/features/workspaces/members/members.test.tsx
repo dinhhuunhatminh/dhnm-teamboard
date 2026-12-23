@@ -64,7 +64,7 @@ function fakeServer(myRole: WorkspaceRole, options: Options = {}) {
     }
 
     // Mục Lời mời (owner/admin) cũng được dựng cùng trang; các test ở file này không kiểm phần đó nên trả danh sách rỗng.
-    if (url.pathname === `/api/workspaces/${WORKSPACE_ID}/invitations` && call.method === 'GET') {
+    if (`${url.pathname}`.match(/\/(invitations|projects)$/) && call.method === 'GET') {
       return jsonResponse(200, { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } })
     }
 

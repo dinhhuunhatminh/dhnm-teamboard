@@ -11,6 +11,7 @@ import { ArchivedBadge, RoleBadge } from '../components/WorkspaceBadges'
 import { WorkspaceNameForm } from '../components/WorkspaceNameForm'
 import { describeWorkspaceError } from '../errorMessages'
 import { InvitationsSection, canManageInvitations } from '@/features/invitations/InvitationsSection'
+import { ProjectsSection } from '@/features/projects/ProjectsSection'
 import { MembersSection } from '../members/MembersSection'
 import {
   useArchiveWorkspace,
@@ -169,6 +170,8 @@ function WorkspaceDetail({ workspace, backLink }: { workspace: Workspace; backLi
           )}
         </section>
       )}
+
+      <ProjectsSection workspace={workspace} />
 
       <MembersSection workspace={workspace} />
 

@@ -60,7 +60,7 @@ function fakeServer(initial: Workspace[], options: { pageSize?: number } = {}) {
       return jsonResponse(201, { data: created })
     }
 
-    if (/^\/api\/workspaces\/[^/]+\/(members|invitations)$/.test(url.pathname)) return emptyMembersPage()
+    if (/^\/api\/workspaces\/[^/]+\/(members|invitations|projects)$/.test(url.pathname)) return emptyMembersPage()
 
     const match = url.pathname.match(/^\/api\/workspaces\/([^/]+)(\/archive|\/restore)?$/)
     if (match) {
@@ -395,7 +395,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let serverRole: WorkspaceRole = 'admin'
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
-      if (/\/(members|invitations)(\?|$)/.test(call.url)) return emptyMembersPage()
+      if (/\/(members|invitations|projects)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'PATCH') {
         serverRole = 'viewer'
         return apiErrorResponse(403, 'FORBIDDEN')
@@ -453,7 +453,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let archivedOnServer = false
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
-      if (/\/(members|invitations)(\?|$)/.test(call.url)) return emptyMembersPage()
+      if (/\/(members|invitations|projects)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'POST') {
         archivedOnServer = true
         return apiErrorResponse(409, 'ALREADY_ARCHIVED')

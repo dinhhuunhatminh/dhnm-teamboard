@@ -72,7 +72,7 @@ function fakeServer(myRole: WorkspaceRole, options: Options = {}) {
 
     if (url.pathname === '/api/workspaces') return emptyPage()
     if (url.pathname === `/api/workspaces/${WORKSPACE_ID}`) return jsonResponse(200, { data: state.workspace })
-    if (url.pathname === `/api/workspaces/${WORKSPACE_ID}/members`) return emptyPage()
+    if (url.pathname === `/api/workspaces/${WORKSPACE_ID}/members` || url.pathname === `/api/workspaces/${WORKSPACE_ID}/projects`) return emptyPage()
 
     const base = `/api/workspaces/${WORKSPACE_ID}/invitations`
     if (url.pathname === base && call.method === 'GET') {

@@ -171,6 +171,12 @@ function WorkspaceDetail({ workspace, backLink }: { workspace: Workspace; backLi
         </section>
       )}
 
+      <div>
+        <Link to={`/workspaces/${workspace.id}/my-tasks`} className={cn(buttonVariants({ variant: 'outline' }))}>
+          Việc của tôi
+        </Link>
+      </div>
+
       <ProjectsSection workspace={workspace} />
 
       <MembersSection workspace={workspace} />

@@ -66,7 +66,7 @@ function fakeServer(myRole: WorkspaceRole, options: Options = {}) {
       return jsonResponse(200, { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } })
     }
     if (url.pathname === base && call.method === 'GET') return jsonResponse(200, { data: state.workspace })
-    if (url.pathname === `${base}/members` || url.pathname === `${base}/invitations`) {
+    if (url.pathname === `${base}/members` || url.pathname === `${base}/invitations` || url.pathname === `${base}/tasks` || /\/projects\/[^/]+\/tasks$/.test(url.pathname)) {
       return jsonResponse(200, { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } })
     }
 
@@ -429,7 +429,7 @@ describe('trang chi tiết dự án', () => {
     expect(post.url).toBe(`/api/workspaces/${WORKSPACE_ID}/projects/${PROJECT_ID}/archive`)
     expect(post.body).toEqual({ version: 1 })
     expect(post.headers['X-CSRF-Token']).toBe(session.csrfToken)
-    expect(screen.getByText('Đã lưu trữ')).toBeInTheDocument()
+    expect(screen.getByText('Đã lưu trữ', { selector: 'span' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Lưu thay đổi' })).not.toBeInTheDocument()
   })
 
@@ -474,7 +474,7 @@ describe('trang chi tiết dự án', () => {
   it('member không thấy nút khôi phục dù dự án đã lưu trữ', async () => {
     await openProject('member', { projects: [project({ archivedAt: '2026-12-03T00:00:00.000Z' })] })
     expect(screen.queryByRole('button', { name: 'Khôi phục dự án' })).not.toBeInTheDocument()
-    expect(screen.getByText('Đã lưu trữ')).toBeInTheDocument()
+    expect(screen.getByText('Đã lưu trữ', { selector: 'span' })).toBeInTheDocument()
   })
 
   it('nhóm đã lưu trữ: không có form sửa, không có nút lưu trữ/khôi phục, có ghi chú', async () => {

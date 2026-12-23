@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { taskKeys } from '@/features/tasks/api'
 import { workspaceKeys } from '@/features/workspaces/api'
 import { csrfTokenOf } from '@/features/workspaces/hooks'
 import { isApiError } from '@/lib/api/errors'
@@ -37,6 +38,8 @@ export function useProject(workspaceId: string, projectId: string) {
 function onWritten(queryClient: QueryClient, project: Project) {
   queryClient.setQueryData(projectKeys.detail(project.workspaceId, project.id), project)
   void queryClient.invalidateQueries({ queryKey: projectKeys.lists(project.workspaceId) })
+  // Lưu trữ/khôi phục project đổi trạng thái hiệu lực của mọi công việc bên trong.
+  void queryClient.invalidateQueries({ queryKey: taskKeys.all(project.workspaceId) })
 }
 
 export function useCreateProject(workspaceId: string) {

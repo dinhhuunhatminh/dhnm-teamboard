@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { isApiError } from '@/lib/api/errors'
 import { retryTransient } from '@/lib/api/retry'
+import { taskKeys } from '@/features/tasks/api'
 import { workspaceKeys } from '../api'
 import { csrfTokenOf } from '../hooks'
 import {
@@ -28,6 +29,8 @@ export function useMembers(workspaceId: string, params: MemberListParams) {
 const STALE_UI_CODES = ['FORBIDDEN', 'NOT_FOUND', 'WORKSPACE_ARCHIVED', 'OWNER_TRANSFER_REQUIRED'] as const
 
 function refreshAll(queryClient: QueryClient, workspaceId: string) {
+  // Thành viên bị gỡ/hạ quyền bị bỏ assignee ở phía server: mọi danh sách và chi tiết task của nhóm đã cũ.
+  void queryClient.invalidateQueries({ queryKey: taskKeys.all(workspaceId) })
   void queryClient.invalidateQueries({ queryKey: memberKeys.all(workspaceId) })
   void queryClient.invalidateQueries({ queryKey: workspaceKeys.detail(workspaceId) })
   void queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() })
@@ -42,7 +45,11 @@ export function useChangeMemberRole(workspaceId: string) {
   return useMutation({
     mutationFn: (vars: { userId: string; role: AssignableRole }) =>
       changeMemberRole(workspaceId, vars.userId, vars.role, csrfTokenOf(queryClient)),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: memberKeys.all(workspaceId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: memberKeys.all(workspaceId) })
+      // Hạ xuống viewer làm server bỏ assignee các task của người đó.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all(workspaceId) })
+    },
     onError: error => onFailure(queryClient, workspaceId, error),
   })
 }
@@ -51,7 +58,11 @@ export function useRemoveMember(workspaceId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (userId: string) => removeMember(workspaceId, userId, csrfTokenOf(queryClient)),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: memberKeys.all(workspaceId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: memberKeys.all(workspaceId) })
+      // Gỡ thành viên làm server bỏ assignee các task của người đó.
+      void queryClient.invalidateQueries({ queryKey: taskKeys.all(workspaceId) })
+    },
     onError: error => onFailure(queryClient, workspaceId, error),
   })
 }
@@ -65,6 +76,7 @@ export function useLeaveWorkspace(workspaceId: string) {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: workspaceKeys.detail(workspaceId) })
       queryClient.removeQueries({ queryKey: memberKeys.all(workspaceId) })
+      queryClient.removeQueries({ queryKey: taskKeys.all(workspaceId) })
       void queryClient.invalidateQueries({ queryKey: workspaceKeys.lists() })
     },
     onError: error => onFailure(queryClient, workspaceId, error),

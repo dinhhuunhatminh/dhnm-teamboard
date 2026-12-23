@@ -3,6 +3,7 @@ import { authKeys, type SessionBootstrap } from '@/features/auth/api'
 import { isApiError } from '@/lib/api/errors'
 import { retryTransient } from '@/lib/api/retry'
 import { projectKeys } from '@/features/projects/api'
+import { taskKeys } from '@/features/tasks/api'
 import {
   archiveWorkspace,
   createWorkspace,
@@ -46,6 +47,8 @@ function onWorkspaceWritten(queryClient: QueryClient, workspace: Workspace) {
   // Lưu trữ/khôi phục nhóm đổi trạng thái hiệu lực của MỌI dự án trong nhóm (effectiveArchived, lọc archive),
   // nên danh sách dự án đã cache của nhóm này phải được tải lại.
   void queryClient.invalidateQueries({ queryKey: projectKeys.all(workspace.id) })
+  // Và của mọi công việc trong nhóm (effectiveArchived, lọc archive).
+  void queryClient.invalidateQueries({ queryKey: taskKeys.all(workspace.id) })
 }
 
 export function useCreateWorkspace() {

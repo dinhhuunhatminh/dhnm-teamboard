@@ -4,6 +4,7 @@ import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
 import { Button, buttonVariants } from '@/components/ui/button'
+import { TasksSection } from '@/features/tasks/TasksSection'
 import { ArchivedBadge } from '@/features/workspaces/components/WorkspaceBadges'
 import { describeWorkspaceError } from '@/features/workspaces/errorMessages'
 import { useWorkspaceDetail } from '@/features/workspaces/hooks'
@@ -120,6 +121,8 @@ function ProjectDetail({
           Bạn có vai trò “{ROLE_LABELS[workspace.role]}” nên chỉ xem được dự án.
         </p>
       )}
+
+      <TasksSection workspace={workspace} project={project} />
 
       {showEdit && (
         <section aria-labelledby="edit-project-heading" className="max-w-xl space-y-3 rounded-lg border p-4">

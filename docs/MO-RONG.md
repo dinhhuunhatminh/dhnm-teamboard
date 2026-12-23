@@ -138,3 +138,21 @@ Không có route POST/PATCH/DELETE: nhật ký chỉ ghi từ bên trong các th
 **Đã kiểm chứng.** Backend 15 test (từng loại sự kiện, sửa nhiều trường, giá trị giữ nguyên, kéo cùng cột, thao tác lỗi, quyền xem, không có route ghi, phân trang, nhóm khác, rời nhóm, hai người sửa đồng thời); frontend 12 test (câu mô tả, trạng thái trống/lỗi/phân trang, HTML hiển thị như chữ); E2E 2 kịch bản (hai người, đúng thứ tự và đúng người; viewer đọc được). Đột biến thử 7 lỗi (luôn ghi đổi trạng thái, bỏ ghi khi sửa, bỏ lọc nhóm, đảo thứ tự, sai định dạng ngày, sai câu đổi người giao, bỏ khóa nút phân trang), test đều bắt được (một lỗi đầu tiên lọt, đã bổ sung test hai đầu phân trang).
 
 **Giới hạn.** Chưa có nhật ký cho thao tác cấp nhóm hoặc dự án (đổi vai trò, mời, lưu trữ dự án), chỉ cho công việc; chưa lọc theo loại hoặc người; không xóa/ẩn theo thời gian (bảng sẽ lớn dần); email là bản chụp tại thời điểm ghi nên không cập nhật nếu sau này cho đổi email.
+
+## 7. Tổng quan nhóm
+
+**Vì sao.** Trang nhóm chỉ liệt kê dự án; chưa có cái nhìn "nhóm đang thế nào": bao nhiêu việc đang mở, bao nhiêu quá hạn, ai chưa được giao.
+
+**API.** `GET /api/workspaces/:w/summary?today=YYYY-MM-DD` (chỉ đọc, mọi thành viên kể cả viewer; người ngoài nhóm 404). Trả `projects`, `tasks {todo, inProgress, done, total}`, `overdue`, `unassigned`, `mine {open, overdue}`.
+
+**Quy tắc đếm**
+- Chỉ tính việc **đang hoạt động**: chưa lưu trữ **và** thuộc dự án chưa lưu trữ; chỉ đếm dự án chưa lưu trữ. Nhóm đã lưu trữ vẫn xem được (chỉ đọc).
+- "Quá hạn" = có hạn nhỏ hơn hôm nay và **chưa hoàn thành**; hạn đúng hôm nay chưa quá hạn. "Chưa giao" cũng không tính việc đã hoàn thành.
+- `today` do **client gửi** (ngày lịch theo giờ máy người xem, bắt buộc đúng định dạng và là ngày có thật). Máy chủ không đoán múi giờ: người ở UTC+7 lúc 23:30 vẫn thấy đúng "hôm nay" của họ. So sánh ngày thuần (`date < date`), không đi qua Date nên không lệch.
+- Một câu SQL với `count(*) FILTER (...)` lấy toàn bộ số trong một lượt quét, thay vì nhiều truy vấn đếm.
+
+**Giao diện.** Mục "Tổng quan" đầu trang nhóm: 8 ô số (quá hạn tô đỏ khi > 0) và liên kết "Xem việc của tôi". Khóa cache nằm dưới khóa task của nhóm nên sửa việc, kéo thả, lưu trữ dự án, đổi thành viên đều làm số tự cập nhật.
+
+**Đã kiểm chứng.** Backend 12 test (nhóm trống, đủ các loại số, ranh giới ngày, lưu trữ việc/dự án, tách nhóm, quyền, bảng kiểm tham số, nhóm lưu trữ); frontend 5 test (nhãn–số, `today` theo giờ máy lúc 23:30, màu cảnh báo, lỗi); E2E 2 kịch bản. Đột biến thử 5 lỗi (`<` thành `<=`, bỏ lọc việc lưu trữ, bỏ lọc nhóm, "chưa giao" tính cả việc xong, lọt một lỗi đầu tiên đã bổ sung test), test đều bắt được.
+
+**Giới hạn.** Chưa có biểu đồ hay xu hướng theo thời gian; số liệu theo thời điểm tải trang (không tự làm mới nếu người khác đổi việc khi mình đang xem, trừ khi tải lại hoặc thao tác).

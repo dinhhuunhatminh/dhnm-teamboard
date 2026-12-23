@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { summaryKeys } from '@/features/summary/api'
 import { activityKeys } from '@/features/activity/api'
 import { workspaceKeys } from '@/features/workspaces/api'
 import { csrfTokenOf } from '@/features/workspaces/hooks'
@@ -58,6 +59,7 @@ function onWritten(queryClient: QueryClient, task: Task) {
   void queryClient.invalidateQueries({ queryKey: taskKeys.board(task.workspaceId, task.projectId) })
   // Mọi thao tác ghi để lại dòng trong nhật ký hoạt động.
   void queryClient.invalidateQueries({ queryKey: activityKeys.all(task.workspaceId) })
+  void queryClient.invalidateQueries({ queryKey: summaryKeys.all(task.workspaceId) })
 }
 
 // Khi server báo trạng thái/quyền/version/assignee đã khác với giao diện, tải lại để giao diện khớp thực tế. Riêng
@@ -184,6 +186,7 @@ export function useMoveTask(workspaceId: string, projectId: string) {
       void queryClient.invalidateQueries({ queryKey: boardKey })
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists(workspaceId) })
       void queryClient.invalidateQueries({ queryKey: activityKeys.all(workspaceId) })
+      void queryClient.invalidateQueries({ queryKey: summaryKeys.all(workspaceId) })
     },
   })
 }

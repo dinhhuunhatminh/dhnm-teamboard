@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import App from '@/app/App'
-import { emptyActivityResponse, apiErrorResponse, jsonResponse, renderWithProviders, session, stubFetch, type FetchCall } from '@/test/utils'
+import { emptyActivityResponse, emptySummaryResponse, apiErrorResponse, jsonResponse, renderWithProviders, session, stubFetch, type FetchCall } from '@/test/utils'
 import type { Project } from '../projects/api'
 import type { Task } from '../tasks/api'
 import type { Workspace, WorkspaceRole } from '../workspaces/api'
@@ -77,6 +77,7 @@ function fakeServer(myRole: WorkspaceRole, options: Options = {}) {
     const url = new URL(call.url, 'http://x')
     const base = `/api/workspaces/${WS}`
     if (url.pathname.endsWith('/activity')) return emptyActivityResponse()
+    if (url.pathname.endsWith('/summary')) return emptySummaryResponse()
     if (url.pathname === '/api/auth/session') return jsonResponse(200, { data: session })
     if (call.method !== 'GET' && call.headers['X-CSRF-Token'] !== session.csrfToken) return apiErrorResponse(403, 'CSRF_INVALID')
     if (call.method !== 'GET' && state.failNext) {

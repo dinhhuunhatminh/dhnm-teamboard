@@ -10,6 +10,7 @@ import type { Workspace } from '../api'
 import { ArchivedBadge, RoleBadge } from '../components/WorkspaceBadges'
 import { WorkspaceNameForm } from '../components/WorkspaceNameForm'
 import { describeWorkspaceError } from '../errorMessages'
+import { SummarySection } from '@/features/summary/SummarySection'
 import { WorkspaceActivity } from '@/features/activity/ActivitySection'
 import { InvitationsSection, canManageInvitations } from '@/features/invitations/InvitationsSection'
 import { ProjectsSection } from '@/features/projects/ProjectsSection'
@@ -177,6 +178,8 @@ function WorkspaceDetail({ workspace, backLink }: { workspace: Workspace; backLi
           Việc của tôi
         </Link>
       </div>
+
+      <SummarySection workspaceId={workspace.id} />
 
       <ProjectsSection workspace={workspace} />
 

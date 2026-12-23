@@ -7,6 +7,7 @@ import { resetPrivateState } from '@/features/auth/privateState'
 import {
   apiErrorResponse,
   emptyActivityResponse,
+  emptySummaryResponse,
   deferred,
   jsonResponse,
   renderWithProviders,
@@ -37,6 +38,7 @@ function fakeServer(initial: Workspace[], options: { pageSize?: number } = {}) {
   const stub = stubFetch((call: FetchCall) => {
     const url = new URL(call.url, 'http://x')
     if (url.pathname.endsWith('/activity')) return emptyActivityResponse()
+    if (url.pathname.endsWith('/summary')) return emptySummaryResponse()
     if (url.pathname === '/api/auth/session') return jsonResponse(200, { data: session })
 
     const isWrite = call.method !== 'GET'
@@ -397,6 +399,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let serverRole: WorkspaceRole = 'admin'
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
+      if (/\/summary(\?|$)/.test(call.url)) return emptySummaryResponse()
       if (/\/(members|invitations|projects|activity)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'PATCH') {
         serverRole = 'viewer'
@@ -455,6 +458,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let archivedOnServer = false
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
+      if (/\/summary(\?|$)/.test(call.url)) return emptySummaryResponse()
       if (/\/(members|invitations|projects|activity)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'POST') {
         archivedOnServer = true

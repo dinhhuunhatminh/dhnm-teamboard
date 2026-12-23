@@ -79,3 +79,8 @@ export function renderWithProviders(
 // Trang chi tiết nhóm/công việc có mục nhật ký hoạt động; các server giả của test khác chỉ cần trả trang trống.
 export const emptyActivityResponse = () =>
   jsonResponse(200, { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } })
+
+export const emptySummaryResponse = () =>
+  jsonResponse(200, {
+    data: { projects: 0, tasks: { todo: 0, inProgress: 0, done: 0, total: 0 }, overdue: 0, unassigned: 0, mine: { open: 0, overdue: 0 } },
+  })

@@ -28,3 +28,14 @@ export type ActivityItem = {
   details: ActivityDetails
   createdAt: string
 }
+
+// Bảng tổng quan của nhóm (docs/MO-RONG.md mục 7): chỉ tính việc đang hoạt động (chưa lưu trữ, dự án chưa lưu trữ).
+export type WorkspaceSummary = {
+  projects: number
+  tasks: { todo: number; inProgress: number; done: number; total: number }
+  // Có hạn trước ngày `today` và chưa hoàn thành.
+  overdue: number
+  // Chưa giao cho ai và chưa hoàn thành.
+  unassigned: number
+  mine: { open: number; overdue: number }
+}

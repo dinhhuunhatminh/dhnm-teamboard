@@ -88,6 +88,15 @@ describe.skipIf(!testDatabaseUrl)('task trên PostgreSQL thật', () => {
   }
   const row = async (id: string) =>
     (await pool.query('SELECT assignee_user_id, version, title, status, due_date::text AS due_date, archived_at FROM tasks WHERE id = $1', [id])).rows[0]
+  // Chỉ đếm task của chính bộ test này: các tệp test khác chạy song song trên cùng database.
+  const ownTaskCount = async () =>
+    (
+      await pool.query(
+        `SELECT count(DISTINCT k.id)::int AS n FROM tasks k JOIN memberships m ON m.workspace_id = k.workspace_id
+           JOIN users u ON u.id = m.user_id WHERE u.email LIKE $1`,
+        [`%${SUFFIX}`],
+      )
+    ).rows[0].n as number
   const archiveWorkspace = (t: Team) => send('post', t.owner, `/api/workspaces/${t.workspaceId}/archive`)
   const archiveProject = (t: Team, version = 1) =>
     send('post', t.owner, `/api/workspaces/${t.workspaceId}/projects/${t.projectId}/archive`, { version })
@@ -168,7 +177,7 @@ describe.skipIf(!testDatabaseUrl)('task trên PostgreSQL thật', () => {
       expect(unknown.status).toBe(404)
       expect(crossed.status).toBe(404)
       expect(crossed.body.error.message).toBe(unknown.body.error.message)
-      expect((await pool.query('SELECT count(*)::int AS n FROM tasks')).rows[0].n).toBe(0)
+      expect(await ownTaskCount()).toBe(0)
       await pool.query('DELETE FROM projects WHERE workspace_id = $1', [otherWs])
       await pool.query('DELETE FROM memberships WHERE workspace_id = $1', [otherWs])
       await pool.query('DELETE FROM workspaces WHERE id = $1', [otherWs])
@@ -183,7 +192,7 @@ describe.skipIf(!testDatabaseUrl)('task trên PostgreSQL thật', () => {
       await archiveWorkspace(t)
       const blockedByWorkspace = await send('post', t.owner, tasksUrl(t), { title: 'X' })
       expect(blockedByWorkspace.body.error.code).toBe('WORKSPACE_ARCHIVED')
-      expect((await pool.query('SELECT count(*)::int AS n FROM tasks')).rows[0].n).toBe(0)
+      expect(await ownTaskCount()).toBe(0)
     })
 
     it.each([
@@ -212,7 +221,7 @@ describe.skipIf(!testDatabaseUrl)('task trên PostgreSQL thật', () => {
       const res = await send('post', t.owner, tasksUrl(t), body)
       expect(res.status).toBe(400)
       expect(res.body.error.code).toBe('VALIDATION_ERROR')
-      expect((await pool.query('SELECT count(*)::int AS n FROM tasks')).rows[0].n).toBe(0)
+      expect(await ownTaskCount()).toBe(0)
     })
 
     it('biên: tiêu đề 120 emoji, mô tả 5000 ký tự, hạn 29/02 năm nhuận và 31/12 đều hợp lệ; hạn giữ đúng chuỗi', async () => {
@@ -248,7 +257,7 @@ describe.skipIf(!testDatabaseUrl)('task trên PostgreSQL thật', () => {
         expect(res.body.error.code).toBe('ASSIGNEE_INVALID')
       }
       expect(new Set(results.map(res => res.body.error.message)).size).toBe(1)
-      expect((await pool.query('SELECT count(*)::int AS n FROM tasks')).rows[0].n).toBe(0)
+      expect(await ownTaskCount()).toBe(0)
     })
 
     it('thiếu CSRF token: 403; chưa đăng nhập: 401', async () => {

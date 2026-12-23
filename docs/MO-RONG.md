@@ -68,3 +68,22 @@ Thứ tự lỗi: 404 nhóm/thành viên → 403 vai trò → 404 công việc �
 **Giao diện.** Chuông ở thanh đầu trang (số chưa đọc, 99+ khi từ 100), trang `/notifications` có lọc Tất cả/Chưa đọc, phân trang, "Đánh dấu tất cả đã đọc"; bấm vào một thông báo là mở công việc và đánh dấu đã đọc. Chưa có kênh đẩy thời gian thực: số ở chuông được hỏi lại mỗi 30 giây và khi quay lại tab. Cache khóa `notifications` bị xóa khi đăng xuất.
 
 **Đã kiểm chứng.** Backend 22 test (đủ các nhánh báo/không báo, thao tác thất bại, người rời nhóm, đua 10 bình luận, phân trang, quyền riêng tư sau khi bị gỡ, 401, thiếu CSRF, dữ liệu sai); frontend 12 test; E2E 3 kịch bản. Phá thử cố ý: báo cho chính mình, bỏ kiểm thành viên khi gửi, bỏ lọc theo thành viên khi đọc, báo lại khi giao lại đúng người cũ, luôn gọi đánh dấu đọc, bỏ 99+ (đều bị bắt).
+
+## 4. Tài khoản: đổi mật khẩu và đăng xuất mọi thiết bị
+
+**Vì sao.** Đã có đăng ký, đăng nhập, đăng xuất nhưng chưa có cách đổi mật khẩu. Đổi mật khẩu mà phiên cũ vẫn sống thì kẻ đang giữ phiên bị lộ vẫn vào được, nên hai việc đi cùng nhau.
+
+**Quy tắc**
+- Phải nhập đúng mật khẩu hiện tại. Sai: `400 CURRENT_PASSWORD_INVALID` (không dùng 401 để giao diện không nhầm là hết phiên).
+- Mật khẩu mới theo luật đăng ký (8–128 ký tự, không cắt khoảng trắng) và phải khác mật khẩu hiện tại.
+- Đổi xong: phiên của thiết bị đang dùng giữ nguyên, **mọi phiên khác bị xóa**.
+- `POST /api/auth/logout-all`: xóa mọi phiên của tài khoản, kể cả phiên hiện tại, rồi xóa cookie.
+- Cả hai cần đăng nhập và CSRF; `change-password` dùng chung bộ giới hạn tần suất với đăng nhập (chống dò mật khẩu hiện tại).
+
+**Chống đua.** Băm mật khẩu (chậm) làm ngoài transaction. Khi ghi, câu UPDATE có điều kiện `password_hash = <hash đã kiểm>`: nếu hai yêu cầu đổi cùng lúc, chỉ một yêu cầu thắng, yêu cầu còn lại nhận `CURRENT_PASSWORD_INVALID`.
+
+**Giao diện.** Trang `/account` (email ở thanh đầu trang là liên kết tới đây): form đổi mật khẩu (có ô nhập lại), vùng "Đăng xuất khỏi mọi thiết bị" có bước xác nhận. Lỗi sai mật khẩu hiện tại gắn vào đúng ô; lỗi máy chủ hiện thông báo chung và giữ nội dung đã nhập; thành công thì xóa sạch các ô.
+
+**Đã kiểm chứng.** Backend 17 test (giữ phiên hiện tại, xóa phiên khác, không đụng người khác, sai mật khẩu, bảng kiểm dữ liệu, 401/403, không lộ hash, đua hai yêu cầu); frontend 11 test; E2E 3 kịch bản hai thiết bị. Đã đột biến thử 4 lỗi phía backend (xóa luôn phiên hiện tại, giữ phiên khác, bỏ điều kiện hash, bỏ kiểm mật khẩu hiện tại), test đều bắt được.
+
+**Giới hạn.** Chưa có quên mật khẩu qua email (chưa gửi email thật) và chưa có danh sách thiết bị đang đăng nhập để xóa từng phiên.

@@ -4,8 +4,15 @@ import { ApiError } from '../../lib/api-error.js'
 import { hashPassword, verifyPasswordOrDummy } from '../../security/password.js'
 import { generateCsrfToken, generateSessionToken } from '../../security/tokens.js'
 import { EmailTakenError } from './auth.errors.js'
-import { createSession, createUser, deleteSession, findUserByEmail } from './auth.repository.js'
-import type { LoginBody, RegisterBody } from './auth.schemas.js'
+import {
+  createSession,
+  createUser,
+  deleteSession,
+  deleteSessionsOfUser,
+  findUserByEmail,
+  updatePasswordHash,
+} from './auth.repository.js'
+import type { ChangePasswordBody, LoginBody, RegisterBody } from './auth.schemas.js'
 
 // Đăng ký: băm mật khẩu TRƯỚC khi chạm database (scrypt chậm, không được giữ kết nối/khóa trong lúc băm).
 // Trùng email do UNIQUE chặn nên hai request đồng thời vẫn đúng. Chưa tự tạo phiên (docs/API.md mục 7).
@@ -57,4 +64,32 @@ export async function loginUser(db: Db, input: LoginBody): Promise<LoginResult> 
 // Logout xóa đúng phiên của thiết bị hiện tại. Phiên đã mất giữa chừng (logout song song) không phải lỗi.
 export async function logoutSession(db: Db, tokenHash: string): Promise<void> {
   await deleteSession(db, tokenHash)
+}
+
+// Đổi mật khẩu: xác minh mật khẩu hiện tại và băm mật khẩu mới NGOÀI transaction (scrypt chậm). Trong transaction chỉ
+// ghi nếu hash hiện tại còn đúng như lúc xác minh (không ghi đè một lần đổi đồng thời), rồi hủy mọi phiên KHÁC của
+// tài khoản: thiết bị lạ hay kẻ đã lấy được phiên cũ bị đăng xuất ngay, phiên đang dùng được giữ lại.
+export async function changePassword(
+  db: Db,
+  input: { user: User; currentTokenHash: string } & ChangePasswordBody,
+): Promise<void> {
+  const ok = await verifyPasswordOrDummy(input.currentPassword, input.user.passwordHash)
+  if (!ok) throw new ApiError('CURRENT_PASSWORD_INVALID')
+  const newHash = await hashPassword(input.newPassword)
+
+  await db.transaction(async tx => {
+    const changed = await updatePasswordHash(tx, {
+      userId: input.user.id,
+      expectedHash: input.user.passwordHash,
+      newHash,
+    })
+    // Hash đã đổi giữa hai bước: kết quả xác minh đã cũ, không ghi.
+    if (!changed) throw new ApiError('CURRENT_PASSWORD_INVALID')
+    await deleteSessionsOfUser(tx, input.user.id, { keepTokenHash: input.currentTokenHash })
+  })
+}
+
+// Đăng xuất mọi thiết bị, kể cả thiết bị đang dùng.
+export async function logoutEverywhere(db: Db, userId: string): Promise<void> {
+  await deleteSessionsOfUser(db, userId)
 }

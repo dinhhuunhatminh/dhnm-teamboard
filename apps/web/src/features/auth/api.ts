@@ -32,3 +32,14 @@ export function register(input: { email: string; password: string }): Promise<Us
 export function logout(csrfToken: string): Promise<void> {
   return apiFetch('/auth/logout', { method: 'POST', body: {}, csrfToken })
 }
+
+export function changePassword(
+  input: { currentPassword: string; newPassword: string },
+  csrfToken: string | undefined,
+): Promise<void> {
+  return apiFetch('/auth/change-password', { method: 'POST', body: input, csrfToken })
+}
+
+export function logoutEverywhere(csrfToken: string | undefined): Promise<void> {
+  return apiFetch('/auth/logout-all', { method: 'POST', body: {}, csrfToken })
+}

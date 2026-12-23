@@ -9,6 +9,7 @@ const errors: Record<ApiErrorCode, { status: number; message: string }> = {
   INVALID_JSON: { status: 400, message: 'Nội dung JSON không hợp lệ' },
   AUTH_REQUIRED: { status: 401, message: 'Cần đăng nhập' },
   // Dùng chung cho sai email và sai mật khẩu để không tiết lộ email nào tồn tại.
+  CURRENT_PASSWORD_INVALID: { status: 400, message: 'Mật khẩu hiện tại không đúng' },
   INVALID_CREDENTIALS: { status: 401, message: 'Email hoặc mật khẩu không đúng' },
   ORIGIN_NOT_ALLOWED: { status: 403, message: 'Nguồn truy cập không được phép' },
   CLIENT_HEADER_REQUIRED: { status: 403, message: 'Thiếu thông tin ứng dụng khách' },

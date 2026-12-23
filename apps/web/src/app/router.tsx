@@ -4,6 +4,7 @@ import { RequireAuth } from '@/features/auth/components/RequireAuth'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { AcceptInvitationPage } from '@/features/invitations/AcceptInvitationPage'
+import { AccountPage } from '@/features/auth/pages/AccountPage'
 import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { BoardPage } from '@/features/tasks/pages/BoardPage'
 import { MyTasksPage } from '@/features/tasks/pages/MyTasksPage'
@@ -25,6 +26,7 @@ export function AppRouter() {
           <Route path="/" element={<Navigate to="/workspaces" replace />} />
           <Route path="/workspaces" element={<WorkspaceListPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/account" element={<AccountPage />} />
           <Route path="/workspaces/:workspaceId" element={<WorkspaceDetailPage />} />
           <Route path="/workspaces/:workspaceId/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/workspaces/:workspaceId/projects/:projectId/board" element={<BoardPage />} />

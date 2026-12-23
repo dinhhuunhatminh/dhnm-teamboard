@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { and, eq, gt, sql } from 'drizzle-orm'
+import { and, eq, gt, ne, sql } from 'drizzle-orm'
 import type { DbExecutor } from '../../db/client.js'
 import { sessions, users, type Session, type User } from '../../db/schema/index.js'
 import { EmailTakenError } from './auth.errors.js'
@@ -91,4 +91,31 @@ export async function deleteSession(db: DbExecutor, tokenHash: string): Promise<
     .where(eq(sessions.tokenHash, tokenHash))
     .returning({ id: sessions.id })
   return deleted.length > 0
+}
+
+// Đổi hash mật khẩu. Chỉ cập nhật khi hash hiện tại còn đúng bằng hash đã dùng để xác minh: nếu có đổi mật khẩu
+// đồng thời ở nơi khác thì không ghi đè (trả false).
+export async function updatePasswordHash(
+  db: DbExecutor,
+  input: { userId: string; expectedHash: string; newHash: string },
+): Promise<boolean> {
+  const rows = await db
+    .update(users)
+    .set({ passwordHash: input.newHash })
+    .where(and(eq(users.id, input.userId), eq(users.passwordHash, input.expectedHash)))
+    .returning({ id: users.id })
+  return rows.length === 1
+}
+
+// Hủy các phiên của một tài khoản: tất cả, hoặc tất cả trừ phiên đang dùng (keepTokenHash).
+export async function deleteSessionsOfUser(
+  db: DbExecutor,
+  userId: string,
+  options: { keepTokenHash?: string } = {},
+): Promise<number> {
+  const where = options.keepTokenHash
+    ? and(eq(sessions.userId, userId), ne(sessions.tokenHash, options.keepTokenHash))
+    : eq(sessions.userId, userId)
+  const rows = await db.delete(sessions).where(where).returning({ id: sessions.id })
+  return rows.length
 }

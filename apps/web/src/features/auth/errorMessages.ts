@@ -34,3 +34,28 @@ export function describeAuthError(error: unknown, action: 'login' | 'register'):
 
   return 'Đã xảy ra lỗi không xác định. Vui lòng thử lại.'
 }
+
+// Thông báo cho trang Tài khoản. Sai mật khẩu hiện tại do form gắn vào ô nhập, không đi qua hàm này.
+export function describeAccountError(error: unknown, action: 'change-password' | 'logout-all'): string {
+  if (error instanceof NetworkError) return 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.'
+  if (error instanceof TimeoutError) {
+    return action === 'change-password'
+      ? 'Máy chủ phản hồi quá lâu nên chưa rõ mật khẩu đã được đổi chưa. Hãy thử đăng nhập lại bằng mật khẩu mới trước khi đổi lần nữa.'
+      : 'Máy chủ phản hồi quá lâu. Hãy thử lại sau ít phút.'
+  }
+  if (isApiError(error)) {
+    switch (error.code) {
+      case 'RATE_LIMITED':
+        return error.retryAfterSeconds
+          ? `Bạn thao tác quá nhanh. Vui lòng thử lại sau ${error.retryAfterSeconds} giây.`
+          : 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.'
+      case 'CSRF_INVALID':
+        return 'Phiên làm việc đã đổi. Hãy thử lại thao tác.'
+      case 'TEMPORARILY_UNAVAILABLE':
+        return 'Máy chủ đang bận. Hãy thử lại sau ít phút.'
+      default:
+        return 'Máy chủ đang gặp sự cố. Vui lòng thử lại sau.'
+    }
+  }
+  return 'Đã xảy ra lỗi không xác định. Vui lòng thử lại.'
+}

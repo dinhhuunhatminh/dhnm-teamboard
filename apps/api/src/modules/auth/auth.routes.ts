@@ -4,8 +4,8 @@ import { ApiError } from '../../lib/api-error.js'
 import { parseWith } from '../../lib/validate.js'
 import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware/session.js'
 import { toSessionBootstrap, toUserPublic } from './auth.dto.js'
-import { emptyBodySchema, loginBodySchema, registerBodySchema } from './auth.schemas.js'
-import { loginUser, logoutSession, registerUser } from './auth.service.js'
+import { changePasswordBodySchema, emptyBodySchema, loginBodySchema, registerBodySchema } from './auth.schemas.js'
+import { changePassword, loginUser, logoutEverywhere, logoutSession, registerUser } from './auth.service.js'
 
 export type SessionCookieConfig = { name: string; secure: boolean }
 
@@ -22,7 +22,7 @@ export function authRouter(options: {
   // của route: Express không phân biệt hoa thường và dấu / cuối nên /auth/LOGIN vẫn vào route login và vẫn bị đếm.
   // Đặt trước loadSession để request bị chặn không tốn truy vấn database.
   if (options.rateLimit) {
-    router.post(['/register', '/login'], options.rateLimit)
+    router.post(['/register', '/login', '/change-password'], options.rateLimit)
   }
 
   // Thuộc tính cookie theo docs/TRANSACTION.md mục 7: HttpOnly (JavaScript không đọc được),
@@ -73,6 +73,21 @@ export function authRouter(options: {
   router.post('/logout', requireAuth, requireCsrf, async (req, res) => {
     parseWith(emptyBodySchema, req.body)
     await logoutSession(db, getAuth(res).session.tokenHash)
+    clearSessionCookie(res)
+    res.status(204).end()
+  })
+
+  // Đổi mật khẩu cần mật khẩu hiện tại (chống người lạ dùng máy đang mở sẵn) và hủy mọi phiên khác.
+  router.post('/change-password', requireAuth, requireCsrf, async (req, res) => {
+    const body = parseWith(changePasswordBodySchema, req.body)
+    const { user, session } = getAuth(res)
+    await changePassword(db, { user, currentTokenHash: session.tokenHash, ...body })
+    res.status(204).end()
+  })
+
+  router.post('/logout-all', requireAuth, requireCsrf, async (req, res) => {
+    parseWith(emptyBodySchema, req.body)
+    await logoutEverywhere(db, getAuth(res).user.id)
     clearSessionCookie(res)
     res.status(204).end()
   })

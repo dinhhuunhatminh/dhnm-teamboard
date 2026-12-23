@@ -23,6 +23,14 @@ export const loginPasswordSchema = z
   .refine(value => codePoints(value) >= 1, 'Vui lòng nhập mật khẩu.')
   .refine(value => codePoints(value) <= 128, 'Mật khẩu tối đa 128 ký tự.')
 
+// Đổi mật khẩu (docs/MO-RONG.md mục 4). Mật khẩu mới theo quy tắc đăng ký và phải khác mật khẩu hiện tại.
+export const changePasswordBodySchema = z
+  .strictObject({ currentPassword: loginPasswordSchema, newPassword: registerPasswordSchema })
+  .refine(body => body.currentPassword !== body.newPassword, {
+    message: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+    path: ['newPassword'],
+  })
+
 // Hình dạng công khai theo docs/API.md mục 3. Không bao giờ có passwordHash, tokenHash hay token cookie.
 export type UserPublic = { id: string; email: string; createdAt: string }
 

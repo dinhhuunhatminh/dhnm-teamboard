@@ -21,6 +21,24 @@ export const registerSchema = z
     message: 'Mật khẩu nhập lại không khớp.',
   })
 
+// Đổi mật khẩu: mật khẩu mới theo quy tắc đăng ký, phải nhập lại đúng và khác mật khẩu hiện tại.
+export const changePasswordFormSchema = z
+  .object({
+    currentPassword: loginPasswordSchema,
+    newPassword: registerPasswordSchema,
+    confirmNewPassword: z.string().min(1, 'Vui lòng nhập lại mật khẩu mới.'),
+  })
+  .refine(data => data.newPassword === data.confirmNewPassword, {
+    path: ['confirmNewPassword'],
+    message: 'Mật khẩu nhập lại không khớp.',
+  })
+  .refine(data => data.currentPassword !== data.newPassword, {
+    path: ['newPassword'],
+    message: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+  })
+
+export type ChangePasswordFormInput = z.input<typeof changePasswordFormSchema>
+export type ChangePasswordFormOutput = z.output<typeof changePasswordFormSchema>
 export type LoginInput = z.input<typeof loginSchema>
 export type LoginOutput = z.output<typeof loginSchema>
 export type RegisterInput = z.input<typeof registerSchema>

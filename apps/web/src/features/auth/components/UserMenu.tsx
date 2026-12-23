@@ -1,4 +1,5 @@
 import { LogOut } from 'lucide-react'
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { useLogout, useSession } from '../hooks'
@@ -14,9 +15,15 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-3">
       <NotificationBell />
-      <span className="hidden max-w-48 truncate text-sm text-muted-foreground sm:inline" title={session.data.user.email}>
-        {session.data.user.email}
-      </span>
+      <Link
+        to="/account"
+        className="max-w-48 truncate text-sm text-muted-foreground underline-offset-4 hover:underline"
+        title={session.data.user.email}
+        aria-label={`Tài khoản của ${session.data.user.email}`}
+      >
+        <span className="hidden sm:inline">{session.data.user.email}</span>
+        <span className="sm:hidden">Tài khoản</span>
+      </Link>
       <Button
         type="button"
         variant="outline"

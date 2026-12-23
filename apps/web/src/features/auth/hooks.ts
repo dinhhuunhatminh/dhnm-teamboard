@@ -1,6 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { isApiError, NetworkError, TimeoutError } from '@/lib/api/errors'
-import { authKeys, fetchSession, login, logout, register, type SessionBootstrap } from './api'
+import { authKeys, changePassword, fetchSession, login, logout, logoutEverywhere, register, type SessionBootstrap } from './api'
 import { createAuthChannel } from './authChannel'
 import { resetPrivateState } from './privateState'
 
@@ -53,6 +53,34 @@ export function useLogout() {
     },
     onError: error => {
       // Phiên đã mất sẵn ở server: kết quả mong muốn đã đạt, coi như đã đăng xuất.
+      if (isApiError(error, 'AUTH_REQUIRED')) resetPrivateState(queryClient)
+    },
+  })
+}
+
+function csrfOf(queryClient: ReturnType<typeof useQueryClient>): string | undefined {
+  return queryClient.getQueryData<SessionBootstrap | null>(authKeys.session)?.csrfToken
+}
+
+export function useChangePassword() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { currentPassword: string; newPassword: string }) => changePassword(input, csrfOf(queryClient)),
+  })
+}
+
+// Đăng xuất mọi thiết bị: như logout thường (chỉ dọn khi server xác nhận, báo các tab khác).
+export function useLogoutEverywhere() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => logoutEverywhere(csrfOf(queryClient)),
+    onSuccess: () => {
+      resetPrivateState(queryClient)
+      const channel = createAuthChannel(() => {})
+      channel.postLogout()
+      channel.close()
+    },
+    onError: error => {
       if (isApiError(error, 'AUTH_REQUIRED')) resetPrivateState(queryClient)
     },
   })

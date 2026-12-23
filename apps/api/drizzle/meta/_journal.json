@@ -50,6 +50,13 @@
       "when": 1798046615499,
       "tag": "0006_create_task_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798047080820,
+      "tag": "0007_add_task_position",
+      "breakpoints": true
     }
   ]
 }

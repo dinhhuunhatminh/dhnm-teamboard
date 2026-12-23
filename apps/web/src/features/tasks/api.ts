@@ -4,7 +4,7 @@ import { apiFetch, apiFetchPage } from '@/lib/api/client'
 export type { Task, TaskStatus }
 
 export type ArchiveFilter = 'active' | 'archived' | 'all'
-export type TaskSort = 'createdAt' | 'updatedAt' | 'title' | 'dueDate'
+export type TaskSort = 'createdAt' | 'updatedAt' | 'title' | 'dueDate' | 'position'
 export type TaskListParams = {
   page: number
   q: string
@@ -37,6 +37,11 @@ export const taskKeys = {
     [...taskKeys.lists(workspaceId), projectId ?? 'all-projects', params] as const,
   detail: (workspaceId: string, taskId: string) => [...taskKeys.all(workspaceId), 'detail', taskId] as const,
   assignees: (workspaceId: string) => [...taskKeys.all(workspaceId), 'assignees'] as const,
+  // Ba cột Kanban của một dự án; nằm dưới khóa task của nhóm nên các làm mới theo nhóm cũng chạm tới bảng.
+  boards: (workspaceId: string) => [...taskKeys.all(workspaceId), 'board'] as const,
+  board: (workspaceId: string, projectId: string) => [...taskKeys.all(workspaceId), 'board', projectId] as const,
+  column: (workspaceId: string, projectId: string, status: TaskStatus) =>
+    [...taskKeys.board(workspaceId, projectId), status] as const,
 }
 
 const base = (workspaceId: string) => `/workspaces/${encodeURIComponent(workspaceId)}`
@@ -47,10 +52,11 @@ export function fetchTasks(
   projectId: string | undefined,
   params: TaskListParams,
   signal?: AbortSignal,
+  limit: number = TASKS_PAGE_SIZE,
 ): Promise<Page<Task>> {
   const query = new URLSearchParams({
     page: String(params.page),
-    limit: String(TASKS_PAGE_SIZE),
+    limit: String(limit),
     archive: params.archive,
     sort: params.sort,
     order: params.order,
@@ -112,4 +118,23 @@ export function archiveTask(workspaceId: string, taskId: string, version: number
 
 export function restoreTask(workspaceId: string, taskId: string, version: number, csrfToken: string | undefined) {
   return apiFetch<Task>(`${one(workspaceId, taskId)}/restore`, { method: 'POST', body: { version }, csrfToken })
+}
+
+// Cột Kanban: tối đa BOARD_COLUMN_LIMIT thẻ đang hoạt động theo thứ tự cột (position tăng dần).
+export const BOARD_COLUMN_LIMIT = 100
+export const TASK_STATUSES_ORDER = ['todo', 'in_progress', 'done'] as const
+
+export function fetchBoardColumn(workspaceId: string, projectId: string, status: TaskStatus, signal?: AbortSignal) {
+  const params: TaskListParams = { ...DEFAULT_TASK_PARAMS, status, sort: 'position', order: 'asc' }
+  return fetchTasks(workspaceId, projectId, params, signal, BOARD_COLUMN_LIMIT)
+}
+
+// Kéo thả: chuyển thẻ sang cột `status`, đặt ngay sau thẻ afterTaskId (null = đầu cột). Gửi version đang thấy.
+export function moveTask(
+  workspaceId: string,
+  taskId: string,
+  body: { version: number; status: TaskStatus; afterTaskId: string | null },
+  csrfToken: string | undefined,
+): Promise<Task> {
+  return apiFetch<Task>(`${one(workspaceId, taskId)}/move`, { method: 'POST', body, csrfToken })
 }

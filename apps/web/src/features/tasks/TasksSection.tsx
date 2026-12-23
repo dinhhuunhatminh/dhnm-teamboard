@@ -1,4 +1,7 @@
 import type { Project } from '@teamboard/contracts'
+import { Link } from 'react-router'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { Workspace } from '@/features/workspaces/api'
 import { TaskForm } from './components/TaskForm'
 import { useAssignableMembers, useCreateTask } from './hooks'
@@ -13,7 +16,15 @@ export function TasksSection({ workspace, project }: { workspace: Workspace; pro
 
   return (
     <section aria-labelledby="tasks-heading" className="space-y-4">
-      <h2 id="tasks-heading" className="text-xl font-semibold">Công việc</h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="tasks-heading" className="text-xl font-semibold">Công việc</h2>
+        <Link
+          to={`/workspaces/${workspace.id}/projects/${project.id}/board`}
+          className={cn(buttonVariants({ variant: 'outline' }))}
+        >
+          Xem dạng bảng
+        </Link>
+      </div>
 
       {canCreate && (
         <div className="max-w-2xl space-y-3 rounded-lg border p-4">

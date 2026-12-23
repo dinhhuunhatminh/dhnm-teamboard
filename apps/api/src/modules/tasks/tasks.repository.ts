@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, isNotNull, isNull, or, sql, type SQL } from 
 import { alias } from 'drizzle-orm/pg-core'
 import type { DbExecutor } from '../../db/client.js'
 import { projects, tasks, users, workspaces, type TaskStatus } from '../../db/schema/index.js'
+import { bottomPosition, type ColumnItem } from './tasks.position.js'
 import { escapeLike } from '../workspaces/workspaces.repository.js'
 import type { ListTasksQuery } from './tasks.schemas.js'
 
@@ -92,6 +93,9 @@ function orderBy(query: ListTasksQuery): SQL[] {
       return [direction(tasks.updatedAt), tieBreak]
     case 'title':
       return [direction(sql`lower(${tasks.title})`), tieBreak]
+    case 'position':
+      // Thứ tự Kanban: chỉ có nghĩa khi lọc theo một trạng thái; id phá hòa.
+      return [direction(tasks.position), tieBreak]
     case 'dueDate':
       // Chưa đặt hạn (NULL) luôn xếp cuối, cả khi tăng lẫn giảm dần.
       return [sql`${tasks.dueDate} ${sql.raw(query.order)} nulls last`, tieBreak]
@@ -148,11 +152,40 @@ export async function insertTask(
     dueDate: string | null
   },
 ): Promise<string> {
+  // Thẻ mới nằm cuối cột của trạng thái ban đầu. Gọi trong khóa nhóm nên không ai chen giữa hai bước.
+  const column = await listColumn(db, input.workspaceId, input.projectId, input.status)
   const [row] = await db
     .insert(tasks)
-    .values({ id: randomUUID(), ...input })
+    .values({ id: randomUUID(), ...input, position: bottomPosition(column) })
     .returning({ id: tasks.id })
   return row!.id
+}
+
+// Các thẻ đang hoạt động của một cột Kanban (project + status), thứ tự tăng dần, trừ thẻ excludeId (thẻ đang di chuyển).
+export async function listColumn(
+  db: DbExecutor,
+  workspaceId: string,
+  projectId: string,
+  status: TaskStatus,
+  excludeId?: string,
+): Promise<ColumnItem[]> {
+  const conditions = [
+    eq(tasks.workspaceId, workspaceId),
+    eq(tasks.projectId, projectId),
+    eq(tasks.status, status),
+    isNull(tasks.archivedAt),
+  ]
+  if (excludeId) conditions.push(sql`${tasks.id} <> ${excludeId}`)
+  return db
+    .select({ id: tasks.id, position: tasks.position })
+    .from(tasks)
+    .where(and(...conditions))
+    .orderBy(asc(tasks.position), asc(tasks.id))
+}
+
+// Đánh số lại cả cột. Không đổi version: thứ tự là chuyện hiển thị, không làm form đang mở của người khác thành cũ.
+export async function setPositions(db: DbExecutor, items: ColumnItem[]): Promise<void> {
+  for (const item of items) await db.update(tasks).set({ position: item.position }).where(eq(tasks.id, item.id))
 }
 
 // updated_at và version đặt tay (DEFAULT chỉ chạy khi INSERT). Chỉ cập nhật khi version khớp: dù tầng trên có lỗi,
@@ -169,6 +202,7 @@ export async function updateTask(
       status?: TaskStatus
       assigneeUserId?: string | null
       dueDate?: string | null
+      position?: number
       archivedAt?: SQL | null
     }
   },

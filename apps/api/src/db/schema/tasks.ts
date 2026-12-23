@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { check, date, foreignKey, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { check, date, doublePrecision, foreignKey, index, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 import { memberships } from './memberships.js'
 import { projects } from './projects.js'
 import { users } from './users.js'
@@ -30,6 +30,9 @@ export const tasks = pgTable(
     // Ngày lịch thuần (không múi giờ): API giữ chuỗi YYYY-MM-DD, không đổi qua Date nên không lệch ngày.
     dueDate: date('due_date', { mode: 'string' }),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
+    // Thứ tự trong cột Kanban (cùng project + status), nhỏ trước. Số thực với khoảng cách 1024: chèn giữa hai thẻ
+    // bằng trung bình cộng, chỉ cần đánh số lại cả cột khi hai thẻ sát nhau quá (docs/MO-RONG.md mục 2).
+    position: doublePrecision('position').notNull().default(0),
     version: integer('version').notNull().default(1),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -59,6 +62,10 @@ export const tasks = pgTable(
     index('tasks_workspace_assignee_idx')
       .on(table.workspaceId, table.assigneeUserId)
       .where(sql`${table.assigneeUserId} is not null`),
+    // Cột Kanban: thẻ đang hoạt động của một project theo trạng thái và thứ tự.
+    index('tasks_board_idx')
+      .on(table.workspaceId, table.projectId, table.status, table.position, table.id)
+      .where(sql`${table.archivedAt} is null`),
     // Danh sách task đang hoạt động của một project, mới nhất trước.
     index('tasks_project_active_idx')
       .on(table.workspaceId, table.projectId, table.createdAt.desc(), table.id.desc())

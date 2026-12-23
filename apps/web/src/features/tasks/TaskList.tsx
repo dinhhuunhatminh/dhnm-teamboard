@@ -22,6 +22,7 @@ const SORT_LABELS: Record<TaskSort, string> = {
   updatedAt: 'Ngày cập nhật',
   title: 'Tiêu đề',
   dueDate: 'Hạn hoàn thành',
+  position: 'Thứ tự trên bảng',
 }
 
 type TaskListProps = {

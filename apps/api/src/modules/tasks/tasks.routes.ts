@@ -8,13 +8,22 @@ import { toTask } from './tasks.dto.js'
 import {
   createTaskBodySchema,
   listTasksQuerySchema,
+  moveTaskBodySchema,
   projectScopeParamsSchema,
   taskParamsSchema,
   updateTaskBodySchema,
   versionBodySchema,
   workspaceParamsSchema,
 } from './tasks.schemas.js'
-import { archiveTask, createTask, getTask, listWorkspaceTasks, restoreTask, updateTaskDetails } from './tasks.service.js'
+import {
+  archiveTask,
+  createTask,
+  getTask,
+  listWorkspaceTasks,
+  moveTask,
+  restoreTask,
+  updateTaskDetails,
+} from './tasks.service.js'
 
 // Gắn route task vào router workspace (đã có loadSession, requireAuth, requireCsrf phía trên).
 export function registerTaskRoutes(router: Router, db: Db): void {
@@ -62,6 +71,13 @@ export function registerTaskRoutes(router: Router, db: Db): void {
     const body = parseWith(updateTaskBodySchema, req.body)
     const { user } = getAuth(res)
     res.json({ data: toTask(await updateTaskDetails(db, { userId: user.id, workspaceId, taskId, ...body })) })
+  })
+
+  router.post('/:workspaceId/tasks/:taskId/move', async (req, res) => {
+    const { workspaceId, taskId } = parseParams(taskParamsSchema, req.params)
+    const body = parseWith(moveTaskBodySchema, req.body)
+    const { user } = getAuth(res)
+    res.json({ data: toTask(await moveTask(db, { userId: user.id, workspaceId, taskId, ...body })) })
   })
 
   router.post('/:workspaceId/tasks/:taskId/archive', async (req, res) => {

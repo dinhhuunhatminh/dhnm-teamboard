@@ -6,7 +6,16 @@ import { ApiError } from '../../lib/api-error.js'
 import { findProject } from '../projects/projects.repository.js'
 import { withWorkspaceLock } from '../workspaces/workspaces.lock.js'
 import { findMembershipRole, findWorkspaceForUser } from '../workspaces/workspaces.repository.js'
-import { findTask, insertTask, listTasks as listTaskRows, updateTask, type TaskRow } from './tasks.repository.js'
+import { computePosition, bottomPosition, rebalanced } from './tasks.position.js'
+import {
+  findTask,
+  insertTask,
+  listColumn,
+  listTasks as listTaskRows,
+  setPositions,
+  updateTask,
+  type TaskRow,
+} from './tasks.repository.js'
 import type { ListTasksQuery } from './tasks.schemas.js'
 
 // Quyền (docs/API.md mục 11): đọc = mọi thành viên; tạo/sửa/lưu trữ/khôi phục = "writer" (owner, admin, member).
@@ -87,6 +96,7 @@ type Change =
       assigneeUserId?: string | null | undefined
       dueDate?: string | null | undefined
     }
+  | { kind: 'move'; status: TaskStatus; afterTaskId: string | null }
   | { kind: 'archive' }
   | { kind: 'restore' }
 
@@ -109,7 +119,7 @@ function mutateTask(
     const { change } = input
     if (change.kind === 'archive' && task.archivedAt) throw new ApiError('ALREADY_ARCHIVED')
     if (change.kind === 'restore' && !task.archivedAt) throw new ApiError('NOT_ARCHIVED')
-    if (change.kind === 'update' && task.archivedAt) throw new ApiError('TASK_ARCHIVED')
+    if ((change.kind === 'update' || change.kind === 'move') && task.archivedAt) throw new ApiError('TASK_ARCHIVED')
 
     // Version khác là xung đột: không tự gộp, không tự thử lại bằng version mới.
     if (task.version !== input.version) throw new ApiError('VERSION_CONFLICT')
@@ -123,9 +133,18 @@ function mutateTask(
       await assertAssignable(tx, input.workspaceId, nextAssignee)
       if (change.title !== undefined) changes.title = change.title
       if (change.description !== undefined) changes.description = change.description
-      if (change.status !== undefined) changes.status = change.status
+      if (change.status !== undefined) {
+        changes.status = change.status
+        // Đổi cột bằng form sửa: thẻ xuống cuối cột mới (đổi sang chính cột đang ở thì giữ nguyên chỗ).
+        if (change.status !== task.status) {
+          changes.position = bottomPosition(await listColumn(tx, input.workspaceId, task.projectId, change.status, task.id))
+        }
+      }
       if (change.assigneeUserId !== undefined) changes.assigneeUserId = change.assigneeUserId
       if (change.dueDate !== undefined) changes.dueDate = change.dueDate
+    } else if (change.kind === 'move') {
+      changes.status = change.status
+      changes.position = await resolveMovePosition(tx, input.workspaceId, task, change.status, change.afterTaskId)
     } else if (change.kind === 'archive') {
       changes.archivedAt = sql`now()`
     } else {
@@ -141,6 +160,33 @@ function mutateTask(
     if (!ok) throw new ApiError('VERSION_CONFLICT')
     return (await findTask(tx, input.workspaceId, input.taskId))!
   })
+}
+
+// Tính vị trí mới trong cột đích. Thẻ đứng trước không còn trong cột = giao diện đã cũ (người khác vừa kéo): 409.
+async function resolveMovePosition(
+  tx: Tx,
+  workspaceId: string,
+  task: TaskRow,
+  status: TaskStatus,
+  afterTaskId: string | null,
+): Promise<number> {
+  let column = await listColumn(tx, workspaceId, task.projectId, status, task.id)
+  let result = computePosition(column, afterTaskId)
+  if (result.kind === 'rebalance') {
+    column = rebalanced(column)
+    await setPositions(tx, column)
+    result = computePosition(column, afterTaskId)
+  }
+  if (result.kind !== 'ok') throw new ApiError('VERSION_CONFLICT')
+  return result.position
+}
+
+export const moveTask = (
+  db: Db,
+  input: { userId: string; workspaceId: string; taskId: string; version: number; status: TaskStatus; afterTaskId: string | null },
+) => {
+  const { status, afterTaskId, ...rest } = input
+  return mutateTask(db, { ...rest, change: { kind: 'move', status, afterTaskId } })
 }
 
 export const updateTaskDetails = (

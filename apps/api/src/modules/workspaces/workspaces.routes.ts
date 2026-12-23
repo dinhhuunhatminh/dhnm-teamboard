@@ -6,6 +6,7 @@ import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware
 import { registerInvitationRoutes } from '../invitations/invitations.routes.js'
 import { registerMemberRoutes } from './members.routes.js'
 import { registerProjectRoutes } from '../projects/projects.routes.js'
+import { registerAttachmentRoutes } from '../attachments/attachments.routes.js'
 import { registerCommentRoutes } from '../comments/comments.routes.js'
 import { registerTaskRoutes } from '../tasks/tasks.routes.js'
 import { toWorkspacePublic } from './workspaces.dto.js'
@@ -30,7 +31,7 @@ import {
 
 // Mọi route dưới đây cần đăng nhập; route ghi (POST/PATCH) thêm kiểm CSRF (requireCsrf bỏ qua GET).
 // Origin, kiểu JSON và giới hạn tần suất đã được kiểm ở securityMiddleware cho toàn bộ /api.
-export function workspacesRouter(options: { db: Db; cookieName: string; frontendOrigin: string }): Router {
+export function workspacesRouter(options: { db: Db; cookieName: string; frontendOrigin: string; uploadDir: string }): Router {
   const { db } = options
   const router = Router()
 
@@ -94,6 +95,7 @@ export function workspacesRouter(options: { db: Db; cookieName: string; frontend
   registerProjectRoutes(router, db)
   registerTaskRoutes(router, db)
   registerCommentRoutes(router, db)
+  registerAttachmentRoutes(router, db, options.uploadDir)
 
   return router
 }

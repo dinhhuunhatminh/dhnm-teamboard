@@ -1,4 +1,6 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import request from 'supertest'
 import { createApp } from '../../src/app.js'
 import { createDb } from '../../src/db/client.js'
@@ -34,10 +36,13 @@ export type Team = {
 export function createKit(suffix: string, cleanupTables: string[] = []) {
   const pool = createPool(testDatabaseUrl ?? 'postgres://invalid')
   const db = createDb(pool)
+  // Thư mục tệp đính kèm riêng cho mỗi bộ test, xóa khi cleanup.
+  const uploadDir = mkdtempSync(path.join(tmpdir(), 'teamboard-uploads-'))
   const app = createApp({
     pool,
     auth: { db, sessionCookie: { name: COOKIE, secure: false } },
     trustedFrontendOrigins: [ORIGIN],
+    uploadDir,
     rateLimit: { generalPerMinute: 100_000, authPerMinute: 100_000 },
   })
 
@@ -105,5 +110,7 @@ export function createKit(suffix: string, cleanupTables: string[] = []) {
     await pool.query('DELETE FROM users WHERE email LIKE $1', [`%${suffix}`])
   }
 
-  return { pool, db, app, actor, get, send, team, makeTask, cleanup }
+  const cleanupFiles = () => rmSync(uploadDir, { recursive: true, force: true })
+
+  return { pool, db, app, uploadDir, cleanupFiles, actor, get, send, team, makeTask, cleanup }
 }

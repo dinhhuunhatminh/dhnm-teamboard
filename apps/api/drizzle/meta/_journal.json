@@ -64,6 +64,13 @@
       "when": 1798047585591,
       "tag": "0008_create_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798048309794,
+      "tag": "0009_create_task_attachments",
+      "breakpoints": true
     }
   ]
 }

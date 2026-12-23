@@ -32,6 +32,8 @@ const envSchema = z.object({
   // Đặt sai sẽ làm giới hạn tần suất dùng nhầm IP: quá cao cho phép giả mạo IP, quá thấp gom mọi người về IP của proxy.
   TRUST_PROXY: integerEnv('TRUST_PROXY', 0, 10, 0),
   RATE_LIMIT_GENERAL_PER_MINUTE: integerEnv('RATE_LIMIT_GENERAL_PER_MINUTE', 1, 100_000, 120),
+  // Thư mục lưu tệp đính kèm (tương đối so với nơi chạy server hoặc tuyệt đối). Mặc định: uploads.
+  UPLOAD_DIR: z.string().min(1, 'UPLOAD_DIR không được rỗng').default('uploads'),
   RATE_LIMIT_AUTH_PER_MINUTE: integerEnv('RATE_LIMIT_AUTH_PER_MINUTE', 1, 100_000, 10),
 })
 
@@ -43,6 +45,7 @@ export type AppConfig = {
   trustedFrontendOrigins: string[]
   sessionCookie: { name: string; secure: boolean }
   trustProxy: number
+  uploadDir: string
   rateLimit: { generalPerMinute: number; authPerMinute: number }
 }
 
@@ -135,6 +138,7 @@ export function loadConfig(source: NodeJS.ProcessEnv): AppConfig {
     trustedFrontendOrigins: origins,
     sessionCookie: sessionCookieFor(env.NODE_ENV),
     trustProxy: env.TRUST_PROXY,
+    uploadDir: env.UPLOAD_DIR,
     rateLimit: {
       generalPerMinute: env.RATE_LIMIT_GENERAL_PER_MINUTE,
       authPerMinute: env.RATE_LIMIT_AUTH_PER_MINUTE,

@@ -28,6 +28,8 @@ type AppDeps = {
   logRequest?: RequestLogger
   logError?: (requestId: string, error: unknown) => void
   readyTimeoutMs?: number
+  // Thư mục lưu nội dung tệp đính kèm. Mặc định ./uploads (gitignore); test truyền thư mục tạm.
+  uploadDir?: string
 }
 
 // Tạo app Express từ phụ thuộc truyền vào để test dùng pool giả hoặc database test.
@@ -40,6 +42,7 @@ export function createApp({
   logRequest = () => {},
   logError = () => {},
   readyTimeoutMs,
+  uploadDir = 'uploads',
 }: AppDeps) {
   const app = express()
   app.disable('x-powered-by')
@@ -59,7 +62,7 @@ export function createApp({
     app.use('/api/auth', authRouter({ ...auth, rateLimit: authLimiter }))
     // Link mời luôn trỏ về origin frontend ĐẦU TIÊN trong danh sách tin cậy (cấu hình, không lấy từ request).
     const frontendOrigin = trustedFrontendOrigins[0] ?? ''
-    app.use('/api/workspaces', workspacesRouter({ db: auth.db, cookieName: auth.sessionCookie.name, frontendOrigin }))
+    app.use('/api/workspaces', workspacesRouter({ db: auth.db, cookieName: auth.sessionCookie.name, frontendOrigin, uploadDir }))
     app.use('/api/invitations', invitationsRouter({ db: auth.db, cookieName: auth.sessionCookie.name }))
     app.use('/api/notifications', notificationsRouter({ db: auth.db, cookieName: auth.sessionCookie.name }))
   }

@@ -63,7 +63,7 @@ test.describe('Mời và nhận lời mời', () => {
     // Chủ nhóm tải lại: người mới có trong danh sách thành viên, lời mời chuyển sang "Đã nhận".
     await page.reload()
     await expect(memberRow(page, inviteeEmail)).toContainText('Người xem')
-    await page.getByLabel('Trạng thái').selectOption('accepted')
+    await page.getByLabel('Trạng thái', { exact: true }).selectOption('accepted')
     await expect(invitationRow(page, inviteeEmail)).toContainText('Đã nhận')
     await guest.context.close()
   })
@@ -130,7 +130,7 @@ test.describe('Mời và nhận lời mời', () => {
 
     await invitationRow(page, inviteeEmail).getByRole('button', { name: /Thu hồi/ }).click()
     await expect(invitationRow(page, inviteeEmail)).toHaveCount(0)
-    await page.getByLabel('Trạng thái').selectOption('revoked')
+    await page.getByLabel('Trạng thái', { exact: true }).selectOption('revoked')
     await expect(invitationRow(page, inviteeEmail)).toContainText('Đã thu hồi')
 
     await guest.page.goto(link)

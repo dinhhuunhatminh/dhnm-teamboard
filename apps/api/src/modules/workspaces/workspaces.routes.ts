@@ -5,6 +5,7 @@ import { parseWith } from '../../lib/validate.js'
 import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware/session.js'
 import { registerInvitationRoutes } from '../invitations/invitations.routes.js'
 import { registerMemberRoutes } from './members.routes.js'
+import { registerProjectRoutes } from '../projects/projects.routes.js'
 import { toWorkspacePublic } from './workspaces.dto.js'
 import {
   createWorkspaceBodySchema,
@@ -88,6 +89,7 @@ export function workspacesRouter(options: { db: Db; cookieName: string; frontend
 
   registerMemberRoutes(router, db)
   registerInvitationRoutes(router, db, options.frontendOrigin)
+  registerProjectRoutes(router, db)
 
   return router
 }

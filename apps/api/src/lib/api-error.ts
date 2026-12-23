@@ -20,6 +20,8 @@ const errors: Record<ApiErrorCode, { status: number; message: string }> = {
   EMAIL_TAKEN: { status: 409, message: 'Email này đã được đăng ký' },
   WORKSPACE_ARCHIVED: { status: 409, message: 'Nhóm đã được lưu trữ, hãy khôi phục trước khi thay đổi' },
   ALREADY_ARCHIVED: { status: 409, message: 'Đã được lưu trữ từ trước' },
+  PROJECT_ARCHIVED: { status: 409, message: 'Dự án đã được lưu trữ, hãy khôi phục trước khi thay đổi' },
+  VERSION_CONFLICT: { status: 409, message: 'Dữ liệu đã được người khác thay đổi, hãy tải lại bản mới' },
   NOT_ARCHIVED: { status: 409, message: 'Chưa được lưu trữ nên không cần khôi phục' },
   OWNER_TRANSFER_REQUIRED: { status: 409, message: 'Chủ sở hữu cần chuyển quyền sở hữu trước khi rời hoặc bị đổi vai trò' },
   OWNER_UNCHANGED: { status: 409, message: 'Bạn đã là chủ sở hữu của nhóm này' },

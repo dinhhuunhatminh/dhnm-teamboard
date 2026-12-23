@@ -15,7 +15,7 @@ import type { ListWorkspacesQuery } from './workspaces.schemas.js'
 export type WorkspaceWithRole = { workspace: Workspace; role: WorkspaceRole }
 
 // Thoát %, _ và \ để tên nhóm chứa các ký tự này được tìm như ký tự thường, không thành ký tự đại diện của LIKE.
-function escapeLike(value: string): string {
+export function escapeLike(value: string): string {
   return value.replace(/[\\%_]/g, match => `\\${match}`)
 }
 

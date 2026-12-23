@@ -8,6 +8,7 @@ import {
 } from '@teamboard/contracts'
 import type { Db } from '../../db/client.js'
 import { ApiError } from '../../lib/api-error.js'
+import { recordActivity } from '../activity/activity.service.js'
 import { findTask, type TaskRow } from '../tasks/tasks.repository.js'
 import { withWorkspaceLock } from '../workspaces/workspaces.lock.js'
 import { findWorkspaceForUser } from '../workspaces/workspaces.repository.js'
@@ -90,6 +91,7 @@ export function uploadAttachment(
       contentType: type,
       sizeBytes: input.data.length,
     })
+    await recordActivity(tx, { workspaceId: task.workspaceId, taskId: task.id, actorId: input.userId, type: 'attachment_added', details: { fileName } })
     await saveFile(uploadDir, id, input.data)
     written = true
     return (await findAttachment(tx, input.workspaceId, task.id, id))!
@@ -114,6 +116,7 @@ export async function deleteAttachment(
     if (!own && !isModerator(role)) throw new ApiError('FORBIDDEN')
     assertWritable(workspace.archivedAt !== null, task)
     await softDeleteAttachment(tx, attachment.id)
+    await recordActivity(tx, { workspaceId: task.workspaceId, taskId: task.id, actorId: input.userId, type: 'attachment_removed', details: { fileName: attachment.fileName } })
   })
   // Xóa nội dung sau khi commit; lỗi xóa đĩa không làm hỏng thao tác (dòng đã đánh dấu xóa).
   await removeFile(uploadDir, input.attachmentId).catch(() => {})

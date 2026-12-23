@@ -6,6 +6,7 @@ import { getAuth, loadSession, requireAuth, requireCsrf } from '../../middleware
 import { registerInvitationRoutes } from '../invitations/invitations.routes.js'
 import { registerMemberRoutes } from './members.routes.js'
 import { registerProjectRoutes } from '../projects/projects.routes.js'
+import { registerActivityRoutes } from '../activity/activity.routes.js'
 import { registerAttachmentRoutes } from '../attachments/attachments.routes.js'
 import { registerCommentRoutes } from '../comments/comments.routes.js'
 import { registerTaskRoutes } from '../tasks/tasks.routes.js'
@@ -95,6 +96,7 @@ export function workspacesRouter(options: { db: Db; cookieName: string; frontend
   registerProjectRoutes(router, db)
   registerTaskRoutes(router, db)
   registerCommentRoutes(router, db)
+  registerActivityRoutes(router, db)
   registerAttachmentRoutes(router, db, options.uploadDir)
 
   return router

@@ -3,6 +3,7 @@ import { taskKeys } from '@/features/tasks/api'
 import { csrfTokenOf } from '@/features/workspaces/hooks'
 import { isApiError } from '@/lib/api/errors'
 import { retryTransient } from '@/lib/api/retry'
+import { activityKeys } from '@/features/activity/api'
 import { attachmentKeys, deleteAttachment, fetchAttachments, uploadAttachment } from './api'
 
 export function useAttachments(workspaceId: string, taskId: string) {
@@ -24,7 +25,10 @@ function useAttachmentMutation<TVars, TResult>(
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (vars: TVars) => run(vars, csrfTokenOf(queryClient)),
-    onSuccess: () => void queryClient.invalidateQueries({ queryKey: attachmentKeys.all(workspaceId, taskId) }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: attachmentKeys.all(workspaceId, taskId) })
+      void queryClient.invalidateQueries({ queryKey: activityKeys.all(workspaceId) })
+    },
     onError: error => {
       if (isApiError(error, 'ATTACHMENT_LIMIT_REACHED') || STALE_UI_CODES.some(code => isApiError(error, code))) {
         void queryClient.invalidateQueries({ queryKey: taskKeys.all(workspaceId) })

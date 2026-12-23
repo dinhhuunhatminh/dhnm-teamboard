@@ -5,6 +5,7 @@ import type { Tx } from '../../db/transaction.js'
 import { ApiError } from '../../lib/api-error.js'
 import { notify } from '../notifications/notifications.service.js'
 import { findProject } from '../projects/projects.repository.js'
+import { recordActivity, recordTaskChanges } from '../activity/activity.service.js'
 import { withWorkspaceLock } from '../workspaces/workspaces.lock.js'
 import { findMembershipRole, findWorkspaceForUser } from '../workspaces/workspaces.repository.js'
 import { computePosition, bottomPosition, rebalanced } from './tasks.position.js'
@@ -84,6 +85,7 @@ export function createTask(
       assigneeUserId: input.assigneeUserId,
       dueDate: input.dueDate,
     })
+    await recordActivity(tx, { workspaceId: input.workspaceId, taskId: id, actorId: input.userId, type: 'task_created', details: { title: input.title } })
     // Tạo việc đã giao sẵn cho ai đó: báo cho người đó.
     await notify(tx, {
       type: 'task_assigned',
@@ -182,7 +184,19 @@ function mutateTask(
         recipientIds: [newAssignee],
       })
     }
-    return (await findTask(tx, input.workspaceId, input.taskId))!
+    const updated = (await findTask(tx, input.workspaceId, input.taskId))!
+    // Nhật ký: mỗi trường thật sự đổi một dòng; kéo thả trong cùng cột (chỉ đổi vị trí) không ghi gì.
+    if (change.kind === 'archive' || change.kind === 'restore') {
+      await recordActivity(tx, {
+        workspaceId: input.workspaceId,
+        taskId: input.taskId,
+        actorId: input.userId,
+        type: change.kind === 'archive' ? 'task_archived' : 'task_restored',
+      })
+    } else {
+      await recordTaskChanges(tx, input.userId, task, updated)
+    }
+    return updated
   })
 }
 

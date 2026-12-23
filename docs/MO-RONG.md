@@ -112,3 +112,29 @@ Thứ tự lỗi: 404 nhóm/thành viên → 403 vai trò → 404 công việc �
 **Đã kiểm chứng.** Backend 35 test (đủ 6 loại, 8 kiểu tệp xấu, 5 MiB đúng/vượt, làm sạch tên, 20 tệp, đua song song, quyền, lưu trữ, nhóm khác, tệp mất trên đĩa, header tải về, CSRF/Origin); frontend 24 test; E2E 4 kịch bản (tải lên – tải về đúng nội dung – xóa, header tải về, ba vai trò, lưu trữ). Đột biến thử 8 lỗi (bỏ kiểm chữ ký, bỏ giới hạn 20, bỏ quyền xóa, bỏ nosniff ở backend; bỏ chặn kích thước, bỏ quyền nút xóa, bỏ mã hóa tên, sai Content-Type ở frontend), test đều bắt được.
 
 **Giới hạn.** Chưa quét virus; chưa xem trước ảnh (chỉ tải về); tệp lưu trên đĩa của một máy nên khi chạy nhiều máy chủ cần chuyển sang lưu trữ đối tượng (S3...); xóa tệp mồ côi do sự cố giữa chừng (máy chủ chết đúng lúc ghi xong, chưa commit) chưa có công cụ dọn định kỳ.
+
+## 6. Nhật ký hoạt động
+
+**Vì sao.** Thông báo (mục 3) chỉ báo cho người liên quan và biến mất khi bị gỡ khỏi nhóm; chưa có chỗ nào trả lời "ai đã làm gì với công việc này, khi nào". Nhật ký trả lời câu đó cho mọi thành viên.
+
+**Ghi gì.** Một dòng cho mỗi sự kiện đã xảy ra: tạo việc, đổi trạng thái (kể cả kéo sang cột khác trên bảng), đổi người được giao, đổi tiêu đề, sửa mô tả, đổi hạn, lưu trữ, khôi phục, bình luận, thêm tệp, xóa tệp.
+- Sửa nhiều trường một lần ghi **mỗi trường thật sự đổi một dòng** (so sánh việc trước và sau); gửi lại đúng giá trị cũ, hoặc kéo thẻ trong cùng một cột, không ghi gì.
+- Chi tiết chỉ là chuỗi ngắn chụp tại thời điểm đó (trạng thái cũ/mới, email người giao cũ/mới, ngày hạn, tên tệp, tiêu đề lúc tạo). **Không chép nội dung mô tả hay bình luận** vào nhật ký.
+- Ghi trong cùng transaction với thao tác (như thông báo): thao tác lỗi (sai version, thiếu quyền, đã lưu trữ) không để lại dòng nào, thao tác thành công chắc chắn có dòng.
+
+**Xem.** Mọi thành viên, kể cả viewer. Người ngoài nhóm, người đã rời nhóm và task của nhóm khác đều là 404.
+
+| Method | Path | Kết quả |
+|---|---|---|
+| GET | `/api/workspaces/:w/tasks/:t/activity?page&limit` | 200, mới nhất trước, limit tối đa 50 (mặc định 20) |
+| GET | `/api/workspaces/:w/activity?page&limit` | 200, hoạt động của cả nhóm kèm tiêu đề việc |
+
+Không có route POST/PATCH/DELETE: nhật ký chỉ ghi từ bên trong các thao tác nghiệp vụ (test xác nhận gọi các method đó trả 404).
+
+**Thứ tự.** Cột `seq` tự tăng (identity). `created_at` không đủ vì `now()` trong một transaction luôn giống nhau, nên các sự kiện của một lần sửa sẽ lẫn thứ tự; lỗi này đã gặp khi viết test và là lý do có migration 0011.
+
+**Giao diện.** Mục "Lịch sử hoạt động" ở trang chi tiết công việc (có phân trang) và "Hoạt động gần đây" (10 dòng, có liên kết tới việc) ở trang nhóm. Câu mô tả sinh ở frontend từ loại sự kiện (`describe.ts`), văn bản thuần. Mọi thao tác ghi (sửa việc, kéo thả, bình luận, tệp) làm cache nhật ký cũ đi nên lịch sử tự cập nhật không cần tải lại trang (E2E bắt được lỗi quên làm mới này).
+
+**Đã kiểm chứng.** Backend 15 test (từng loại sự kiện, sửa nhiều trường, giá trị giữ nguyên, kéo cùng cột, thao tác lỗi, quyền xem, không có route ghi, phân trang, nhóm khác, rời nhóm, hai người sửa đồng thời); frontend 12 test (câu mô tả, trạng thái trống/lỗi/phân trang, HTML hiển thị như chữ); E2E 2 kịch bản (hai người, đúng thứ tự và đúng người; viewer đọc được). Đột biến thử 7 lỗi (luôn ghi đổi trạng thái, bỏ ghi khi sửa, bỏ lọc nhóm, đảo thứ tự, sai định dạng ngày, sai câu đổi người giao, bỏ khóa nút phân trang), test đều bắt được (một lỗi đầu tiên lọt, đã bổ sung test hai đầu phân trang).
+
+**Giới hạn.** Chưa có nhật ký cho thao tác cấp nhóm hoặc dự án (đổi vai trò, mời, lưu trữ dự án), chỉ cho công việc; chưa lọc theo loại hoặc người; không xóa/ẩn theo thời gian (bảng sẽ lớn dần); email là bản chụp tại thời điểm ghi nên không cập nhật nếu sau này cho đổi email.

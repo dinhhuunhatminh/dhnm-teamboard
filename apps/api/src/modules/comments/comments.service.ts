@@ -1,6 +1,7 @@
 import type { Db } from '../../db/client.js'
 import type { Tx } from '../../db/transaction.js'
 import { ApiError } from '../../lib/api-error.js'
+import { recordActivity } from '../activity/activity.service.js'
 import { notify } from '../notifications/notifications.service.js'
 import { findTask, type TaskRow } from '../tasks/tasks.repository.js'
 import { withWorkspaceLock } from '../workspaces/workspaces.lock.js'
@@ -45,6 +46,7 @@ export function createComment(
     if (!task) throw new ApiError('NOT_FOUND')
     assertWritable(workspace.archivedAt !== null, task)
     const id = await insertComment(tx, { taskId: task.id, authorId: input.userId, body: input.body })
+    await recordActivity(tx, { workspaceId: task.workspaceId, taskId: task.id, actorId: input.userId, type: 'comment_added' })
     await afterCommentCreated(tx, task, input.userId)
     return (await findComment(tx, input.workspaceId, task.id, id))!
   })

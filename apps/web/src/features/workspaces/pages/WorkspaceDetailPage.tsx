@@ -10,6 +10,7 @@ import type { Workspace } from '../api'
 import { ArchivedBadge, RoleBadge } from '../components/WorkspaceBadges'
 import { WorkspaceNameForm } from '../components/WorkspaceNameForm'
 import { describeWorkspaceError } from '../errorMessages'
+import { WorkspaceActivity } from '@/features/activity/ActivitySection'
 import { InvitationsSection, canManageInvitations } from '@/features/invitations/InvitationsSection'
 import { ProjectsSection } from '@/features/projects/ProjectsSection'
 import { MembersSection } from '../members/MembersSection'
@@ -182,6 +183,8 @@ function WorkspaceDetail({ workspace, backLink }: { workspace: Workspace; backLi
       <MembersSection workspace={workspace} />
 
       {canManageInvitations(workspace) && <InvitationsSection workspace={workspace} />}
+
+      <WorkspaceActivity workspaceId={workspace.id} />
     </section>
   )
 }

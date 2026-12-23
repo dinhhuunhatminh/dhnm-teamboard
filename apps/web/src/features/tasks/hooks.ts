@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { activityKeys } from '@/features/activity/api'
 import { workspaceKeys } from '@/features/workspaces/api'
 import { csrfTokenOf } from '@/features/workspaces/hooks'
 import { isApiError } from '@/lib/api/errors'
@@ -55,6 +56,8 @@ function onWritten(queryClient: QueryClient, task: Task) {
   void queryClient.invalidateQueries({ queryKey: taskKeys.lists(task.workspaceId) })
   // Bảng Kanban của dự án chứa task (thẻ mới, đổi cột, lưu trữ...).
   void queryClient.invalidateQueries({ queryKey: taskKeys.board(task.workspaceId, task.projectId) })
+  // Mọi thao tác ghi để lại dòng trong nhật ký hoạt động.
+  void queryClient.invalidateQueries({ queryKey: activityKeys.all(task.workspaceId) })
 }
 
 // Khi server báo trạng thái/quyền/version/assignee đã khác với giao diện, tải lại để giao diện khớp thực tế. Riêng
@@ -180,6 +183,7 @@ export function useMoveTask(workspaceId: string, projectId: string) {
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: boardKey })
       void queryClient.invalidateQueries({ queryKey: taskKeys.lists(workspaceId) })
+      void queryClient.invalidateQueries({ queryKey: activityKeys.all(workspaceId) })
     },
   })
 }

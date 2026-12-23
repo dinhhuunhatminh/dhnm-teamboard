@@ -71,6 +71,20 @@
       "when": 1798048309794,
       "tag": "0009_create_task_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798048841810,
+      "tag": "0010_create_task_activities",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798048915725,
+      "tag": "0011_add_activity_seq",
+      "breakpoints": true
     }
   ]
 }

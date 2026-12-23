@@ -6,6 +6,7 @@ import { createAppQueryClient } from '@/app/queryClient'
 import { resetPrivateState } from '@/features/auth/privateState'
 import {
   apiErrorResponse,
+  emptyActivityResponse,
   deferred,
   jsonResponse,
   renderWithProviders,
@@ -35,6 +36,7 @@ function fakeServer(initial: Workspace[], options: { pageSize?: number } = {}) {
   const state = { workspaces: [...initial] }
   const stub = stubFetch((call: FetchCall) => {
     const url = new URL(call.url, 'http://x')
+    if (url.pathname.endsWith('/activity')) return emptyActivityResponse()
     if (url.pathname === '/api/auth/session') return jsonResponse(200, { data: session })
 
     const isWrite = call.method !== 'GET'
@@ -395,7 +397,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let serverRole: WorkspaceRole = 'admin'
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
-      if (/\/(members|invitations|projects)(\?|$)/.test(call.url)) return emptyMembersPage()
+      if (/\/(members|invitations|projects|activity)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'PATCH') {
         serverRole = 'viewer'
         return apiErrorResponse(403, 'FORBIDDEN')
@@ -453,7 +455,7 @@ describe('chi tiết nhóm: thao tác', () => {
     let archivedOnServer = false
     stubFetch(call => {
       if (call.url === '/api/auth/session') return jsonResponse(200, { data: session })
-      if (/\/(members|invitations|projects)(\?|$)/.test(call.url)) return emptyMembersPage()
+      if (/\/(members|invitations|projects|activity)(\?|$)/.test(call.url)) return emptyMembersPage()
       if (call.method === 'POST') {
         archivedOnServer = true
         return apiErrorResponse(409, 'ALREADY_ARCHIVED')

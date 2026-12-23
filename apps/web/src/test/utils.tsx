@@ -75,3 +75,7 @@ export function renderWithProviders(
   )
   return { ...result, queryClient }
 }
+
+// Trang chi tiết nhóm/công việc có mục nhật ký hoạt động; các server giả của test khác chỉ cần trả trang trống.
+export const emptyActivityResponse = () =>
+  jsonResponse(200, { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } })

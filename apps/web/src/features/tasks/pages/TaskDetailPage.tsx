@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { ActivitySection } from '@/features/activity/ActivitySection'
 import { AttachmentsSection } from '@/features/attachments/AttachmentsSection'
 import { CommentsSection } from '@/features/comments/CommentsSection'
 import { EmptyState } from '@/components/feedback/EmptyState'
@@ -176,6 +177,7 @@ function TaskDetail({ workspace, task }: { workspace: Workspace; task: Task }) {
 
       <AttachmentsSection workspace={workspace} task={task} />
       <CommentsSection workspace={workspace} task={task} />
+      <ActivitySection workspaceId={workspace.id} taskId={task.id} />
 
       {showArchive && (
         <section aria-labelledby="archive-task-heading" className="max-w-2xl space-y-3 rounded-lg border p-4">

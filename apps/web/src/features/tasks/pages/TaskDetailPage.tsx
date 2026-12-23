@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { CommentsSection } from '@/features/comments/CommentsSection'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { LoadingState } from '@/components/feedback/LoadingState'
@@ -171,6 +172,8 @@ function TaskDetail({ workspace, task }: { workspace: Workspace; task: Task }) {
       {!showEdit && update.isError && (
         <p role="alert" className="max-w-2xl text-sm text-destructive">{describeTaskError(update.error, 'update')}</p>
       )}
+
+      <CommentsSection workspace={workspace} task={task} />
 
       {showArchive && (
         <section aria-labelledby="archive-task-heading" className="max-w-2xl space-y-3 rounded-lg border p-4">

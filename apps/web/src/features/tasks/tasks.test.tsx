@@ -119,6 +119,9 @@ function fakeServer(myRole: WorkspaceRole, options: Options = {}) {
       if (options.failList) return apiErrorResponse(500, 'INTERNAL_ERROR')
       return page(state.tasks, url.searchParams)
     }
+    if (/\/comments$/.test(url.pathname)) {
+      return jsonResponse(200, { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } })
+    }
     if (url.pathname === `${base}/tasks` && call.method === 'GET') return page(state.tasks, url.searchParams)
     if (url.pathname === `${base}/projects/${PROJECT_ID}/tasks` && call.method === 'POST') {
       const body = call.body as Omit<Task, 'id'> & { assigneeUserId: string | null }

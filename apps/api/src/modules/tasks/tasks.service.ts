@@ -3,6 +3,7 @@ import type { Db } from '../../db/client.js'
 import type { TaskStatus } from '../../db/schema/index.js'
 import type { Tx } from '../../db/transaction.js'
 import { ApiError } from '../../lib/api-error.js'
+import { notify } from '../notifications/notifications.service.js'
 import { findProject } from '../projects/projects.repository.js'
 import { withWorkspaceLock } from '../workspaces/workspaces.lock.js'
 import { findMembershipRole, findWorkspaceForUser } from '../workspaces/workspaces.repository.js'
@@ -83,6 +84,14 @@ export function createTask(
       assigneeUserId: input.assigneeUserId,
       dueDate: input.dueDate,
     })
+    // Tạo việc đã giao sẵn cho ai đó: báo cho người đó.
+    await notify(tx, {
+      type: 'task_assigned',
+      actorId: input.userId,
+      workspaceId: input.workspaceId,
+      taskId: id,
+      recipientIds: [input.assigneeUserId],
+    })
     return (await findTask(tx, input.workspaceId, id))!
   })
 }
@@ -151,6 +160,12 @@ function mutateTask(
       changes.archivedAt = null
     }
 
+    // Giao cho người MỚI (khác người đang được giao) thì báo cho họ; bỏ giao hoặc giữ nguyên thì không báo.
+    const newAssignee =
+      change.kind === 'update' && change.assigneeUserId && change.assigneeUserId !== task.assigneeUserId
+        ? change.assigneeUserId
+        : null
+
     const ok = await updateTask(tx, {
       workspaceId: input.workspaceId,
       taskId: input.taskId,
@@ -158,6 +173,15 @@ function mutateTask(
       changes,
     })
     if (!ok) throw new ApiError('VERSION_CONFLICT')
+    if (newAssignee) {
+      await notify(tx, {
+        type: 'task_assigned',
+        actorId: input.userId,
+        workspaceId: input.workspaceId,
+        taskId: input.taskId,
+        recipientIds: [newAssignee],
+      })
+    }
     return (await findTask(tx, input.workspaceId, input.taskId))!
   })
 }

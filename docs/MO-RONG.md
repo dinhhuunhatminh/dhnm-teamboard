@@ -44,3 +44,27 @@ Thứ tự lỗi: 404 nhóm/thành viên → 403 vai trò → 404 công việc �
 **Giao diện.** Trang `/workspaces/:workspaceId/projects/:projectId/board`, có liên kết "Xem dạng bảng" ở trang dự án. Kéo thả dùng HTML5 gốc, không thêm thư viện. Khi kéo, thẻ nhảy ngay sang chỗ mới (cập nhật tạm), server từ chối thì trả về chỗ cũ và tải lại; trong lúc một thao tác đang chờ thì khóa kéo tiếp để không gửi hai thao tác với version cũ.
 
 **Đã kiểm chứng.** Backend 33 test tích hợp và 8 test hàm thuần (thứ tự ban đầu, chèn đầu/giữa/cuối, sang cột khác, đánh số lại khi khe hẹp, thẻ lưu trữ không làm điểm neo, quyền, lưu trữ ba cấp, dữ liệu sai, hai bài đua: cùng một thẻ cùng version và nhiều thẻ cùng chèn một khe). Frontend 12 test bảng và 11 test hàm thuần. E2E 5 kịch bản (kéo thả thật bằng chuột, nút, tải lại giữ thứ tự, hai người cùng kéo, viewer, dự án lưu trữ, 360px). Phá thử cố ý: bỏ kiểm điểm neo, cho kéo thẻ lưu trữ, không lưu việc đánh số lại, luôn gửi `afterTaskId=null`, viewer kéo được (đều bị bắt); gửi version cố định bằng 1 ban đầu không bị bắt nên đã thêm test version khác 1. Không bắt được: bỏ bước trả về chỗ cũ khi lỗi, vì tải lại sau đó cho cùng kết quả (chỉ khác ở khoảnh khắc ngắn trước khi tải xong).
+
+## 3. Thông báo trong ứng dụng
+
+**Khi nào có thông báo.**
+- `task_assigned`: công việc được giao cho một người MỚI (lúc tạo việc đã giao sẵn, hoặc sửa người được giao sang người khác). Giữ nguyên người đang được giao, đổi trường khác hay bỏ giao thì không báo.
+- `comment_added`: có bình luận mới, báo cho người được giao và người tạo công việc.
+- Không bao giờ báo cho chính người thực hiện (database còn có CHECK `recipient <> actor`); mỗi người nhận một lần cho mỗi sự kiện; người không còn là thành viên của nhóm bị bỏ qua.
+- Thông báo được tạo ngay trong transaction của thao tác gây ra nó: thao tác thất bại (quyền, version, lưu trữ, giao cho viewer) thì không để lại thông báo ma.
+- Người nhận chỉ thấy thông báo của nhóm mà họ còn là thành viên: bị gỡ hoặc rời nhóm thì thông báo của nhóm đó biến khỏi danh sách và số đếm, tiêu đề công việc không còn lộ.
+
+**API** (không gắn workspace, luôn lọc theo người đang đăng nhập)
+
+| Method | Path | Kết quả |
+|---|---|---|
+| GET | `/api/notifications?page&limit&status=all|unread` | 200 list `AppNotification`, mới nhất trước |
+| GET | `/api/notifications/unread-count` | 200 `{data:{count}}` |
+| POST | `/api/notifications/:id/read` | 204; gọi lại vẫn 204 và giữ mốc đọc đầu; của người khác hoặc không tồn tại: 404 |
+| POST | `/api/notifications/read-all` | 204, chỉ thông báo của mình |
+
+**Dữ liệu.** Bảng `notifications` (migration 0008): người nhận, người gây ra, nhóm, công việc (CASCADE), loại, `read_at`; chỉ mục cho danh sách và cho đếm chưa đọc.
+
+**Giao diện.** Chuông ở thanh đầu trang (số chưa đọc, 99+ khi từ 100), trang `/notifications` có lọc Tất cả/Chưa đọc, phân trang, "Đánh dấu tất cả đã đọc"; bấm vào một thông báo là mở công việc và đánh dấu đã đọc. Chưa có kênh đẩy thời gian thực: số ở chuông được hỏi lại mỗi 30 giây và khi quay lại tab. Cache khóa `notifications` bị xóa khi đăng xuất.
+
+**Đã kiểm chứng.** Backend 22 test (đủ các nhánh báo/không báo, thao tác thất bại, người rời nhóm, đua 10 bình luận, phân trang, quyền riêng tư sau khi bị gỡ, 401, thiếu CSRF, dữ liệu sai); frontend 12 test; E2E 3 kịch bản. Phá thử cố ý: báo cho chính mình, bỏ kiểm thành viên khi gửi, bỏ lọc theo thành viên khi đọc, báo lại khi giao lại đúng người cũ, luôn gọi đánh dấu đọc, bỏ 99+ (đều bị bắt).

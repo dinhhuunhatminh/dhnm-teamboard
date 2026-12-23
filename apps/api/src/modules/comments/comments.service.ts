@@ -1,6 +1,7 @@
 import type { Db } from '../../db/client.js'
 import type { Tx } from '../../db/transaction.js'
 import { ApiError } from '../../lib/api-error.js'
+import { notify } from '../notifications/notifications.service.js'
 import { findTask, type TaskRow } from '../tasks/tasks.repository.js'
 import { withWorkspaceLock } from '../workspaces/workspaces.lock.js'
 import { findWorkspaceForUser } from '../workspaces/workspaces.repository.js'
@@ -44,14 +45,21 @@ export function createComment(
     if (!task) throw new ApiError('NOT_FOUND')
     assertWritable(workspace.archivedAt !== null, task)
     const id = await insertComment(tx, { taskId: task.id, authorId: input.userId, body: input.body })
-    await afterCommentCreated(tx, task, input.userId, id)
+    await afterCommentCreated(tx, task, input.userId)
     return (await findComment(tx, input.workspaceId, task.id, id))!
   })
 }
 
-// Điểm móc cho thông báo (docs/MO-RONG.md mục 3); gắn ở bước thông báo.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-async function afterCommentCreated(_tx: Tx, _task: TaskRow, _authorId: string, _commentId: string): Promise<void> {}
+// Bình luận mới báo cho người được giao và người tạo công việc (trừ chính tác giả bình luận).
+async function afterCommentCreated(tx: Tx, task: TaskRow, authorId: string): Promise<void> {
+  await notify(tx, {
+    type: 'comment_added',
+    actorId: authorId,
+    workspaceId: task.workspaceId,
+    taskId: task.id,
+    recipientIds: [task.assigneeUserId, task.createdById],
+  })
+}
 
 export function updateComment(
   db: Db,

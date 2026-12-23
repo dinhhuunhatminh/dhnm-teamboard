@@ -11,6 +11,7 @@ import {
 import { requestContext, type RequestLogger } from './middleware/request-context.js'
 import { securityMiddleware } from './middleware/security.js'
 import { authRouter, type SessionCookieConfig } from './modules/auth/auth.routes.js'
+import { notificationsRouter } from './modules/notifications/notifications.routes.js'
 import { invitationsRouter } from './modules/invitations/invitations.routes.js'
 import { healthRouter } from './modules/health/health.routes.js'
 import { workspacesRouter } from './modules/workspaces/workspaces.routes.js'
@@ -60,6 +61,7 @@ export function createApp({
     const frontendOrigin = trustedFrontendOrigins[0] ?? ''
     app.use('/api/workspaces', workspacesRouter({ db: auth.db, cookieName: auth.sessionCookie.name, frontendOrigin }))
     app.use('/api/invitations', invitationsRouter({ db: auth.db, cookieName: auth.sessionCookie.name }))
+    app.use('/api/notifications', notificationsRouter({ db: auth.db, cookieName: auth.sessionCookie.name }))
   }
   app.use('/api', notFoundHandler)
 

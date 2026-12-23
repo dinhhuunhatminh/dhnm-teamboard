@@ -57,6 +57,13 @@
       "when": 1798047080820,
       "tag": "0007_add_task_position",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798047585591,
+      "tag": "0008_create_notifications",
+      "breakpoints": true
     }
   ]
 }

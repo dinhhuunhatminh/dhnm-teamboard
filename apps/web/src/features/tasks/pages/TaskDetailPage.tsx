@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import { AttachmentsSection } from '@/features/attachments/AttachmentsSection'
 import { CommentsSection } from '@/features/comments/CommentsSection'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
@@ -173,6 +174,7 @@ function TaskDetail({ workspace, task }: { workspace: Workspace; task: Task }) {
         <p role="alert" className="max-w-2xl text-sm text-destructive">{describeTaskError(update.error, 'update')}</p>
       )}
 
+      <AttachmentsSection workspace={workspace} task={task} />
       <CommentsSection workspace={workspace} task={task} />
 
       {showArchive && (

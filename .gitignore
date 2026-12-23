@@ -13,3 +13,4 @@ blob-report/
 playwright/.cache/
 # Tệp đính kèm do người dùng tải lên khi chạy dev/test.
 uploads/
+uploads-e2e/

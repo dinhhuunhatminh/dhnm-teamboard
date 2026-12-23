@@ -15,6 +15,7 @@ describe('loadConfig', () => {
       trustedFrontendOrigins: ['http://127.0.0.1:5173', 'http://localhost:5173'],
       sessionCookie: { name: 'teamboard_session_dev', secure: false },
       trustProxy: 0,
+      uploadDir: 'uploads',
       rateLimit: { generalPerMinute: 120, authPerMinute: 10 },
     })
   })

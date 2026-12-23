@@ -89,6 +89,8 @@ function fakeServer(myRole: WorkspaceRole, options: Options = {}) {
     }
     if (url.pathname === `${base}/projects/${PROJECT_ID}`) return jsonResponse(200, { data: project })
     if (url.pathname === `${base}/tasks/${TASK_ID}`) return jsonResponse(200, { data: task })
+    // Trang chi tiết còn có mục tệp đính kèm; ở bộ test này nó luôn trống.
+    if (url.pathname === `${base}/tasks/${TASK_ID}/attachments`) return jsonResponse(200, { data: [] })
     const list = `${base}/tasks/${TASK_ID}/comments`
     if (url.pathname === list && call.method === 'GET') {
       if (options.failList) return apiErrorResponse(500, 'INTERNAL_ERROR')

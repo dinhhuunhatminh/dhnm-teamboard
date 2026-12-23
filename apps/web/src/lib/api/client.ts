@@ -13,6 +13,8 @@ export type ApiRequestOptions = {
   body?: Record<string, unknown>
   // CSRF token của phiên hiện tại, giữ trong RAM. Bắt buộc với thao tác ghi khi đã đăng nhập.
   csrfToken?: string
+  // Tải tệp lên: body nhị phân thô thay cho JSON (Content-Type là loại tệp). Chỉ dùng cho tải tệp đính kèm.
+  raw?: { data: Blob; contentType: string; headers?: Record<string, string> }
   signal?: AbortSignal
   timeoutMs?: number
 }
@@ -50,7 +52,8 @@ async function apiRequest(path: string, options: ApiRequestOptions): Promise<unk
 
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (isWrite) {
-    headers['Content-Type'] = 'application/json'
+    headers['Content-Type'] = options.raw ? options.raw.contentType : 'application/json'
+    if (options.raw?.headers) Object.assign(headers, options.raw.headers)
     headers['X-TeamBoard-Client'] = 'web'
     if (options.csrfToken) headers['X-CSRF-Token'] = options.csrfToken
   }
@@ -64,7 +67,7 @@ async function apiRequest(path: string, options: ApiRequestOptions): Promise<unk
     response = await fetch(`${BASE_PATH}${path}`, {
       method,
       headers,
-      body: isWrite ? JSON.stringify(options.body ?? {}) : undefined,
+      body: isWrite ? (options.raw ? options.raw.data : JSON.stringify(options.body ?? {})) : undefined,
       // include để bài học khác origin cũng rõ ràng; cùng origin thì hành vi giống same-origin.
       credentials: 'include',
       signal,

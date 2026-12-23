@@ -33,7 +33,7 @@ export function apiErrorResponse(
   )
 }
 
-export type FetchCall = { url: string; method: string; headers: Record<string, string>; body: unknown }
+export type FetchCall = { url: string; method: string; headers: Record<string, string>; body: unknown; raw?: BodyInit | null }
 
 // Thay fetch toàn cục bằng bản giả; trả về mock để kiểm số lần gọi và nội dung request.
 // vi.unstubAllGlobals() ở src/test/setup.ts tự khôi phục sau mỗi test.
@@ -45,6 +45,7 @@ export function stubFetch(handler: (call: FetchCall, init: RequestInit) => Respo
       method: init.method ?? 'GET',
       headers: (init.headers ?? {}) as Record<string, string>,
       body: typeof init.body === 'string' ? JSON.parse(init.body) : undefined,
+      raw: typeof init.body === 'string' ? undefined : init.body,
     }
     calls.push(call)
     return handler(call, init)

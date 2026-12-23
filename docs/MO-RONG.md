@@ -87,3 +87,28 @@ Thứ tự lỗi: 404 nhóm/thành viên → 403 vai trò → 404 công việc �
 **Đã kiểm chứng.** Backend 17 test (giữ phiên hiện tại, xóa phiên khác, không đụng người khác, sai mật khẩu, bảng kiểm dữ liệu, 401/403, không lộ hash, đua hai yêu cầu); frontend 11 test; E2E 3 kịch bản hai thiết bị. Đã đột biến thử 4 lỗi phía backend (xóa luôn phiên hiện tại, giữ phiên khác, bỏ điều kiện hash, bỏ kiểm mật khẩu hiện tại), test đều bắt được.
 
 **Giới hạn.** Chưa có quên mật khẩu qua email (chưa gửi email thật) và chưa có danh sách thiết bị đang đăng nhập để xóa từng phiên.
+
+## 5. Tệp đính kèm công việc
+
+**Quy tắc**
+- Loại cho phép: PNG, JPEG, GIF, WebP, PDF, văn bản thuần (`text/plain`). Tối đa 5 MiB mỗi tệp, 20 tệp (chưa xóa) mỗi công việc.
+- Quyền: mọi thành viên xem và tải được; owner/admin/member tải lên; xóa = người tải lên (vẫn phải là writer) hoặc owner/admin. Nhóm, dự án hoặc công việc đã lưu trữ thì không thêm/xóa được (409).
+- Thứ tự lỗi như bình luận: nhóm (404) → vai trò (403) → công việc (404) → lưu trữ (409) → nội dung tệp (400/415/413) → quá 20 tệp (409).
+
+**Cách tải lên (khác các API trước).** Không dùng multipart, không thêm thư viện: body là **nhị phân thô**, `Content-Type` là loại tệp, tên tệp nằm ở header `X-File-Name` (đã `encodeURIComponent`). Vì vậy route này được miễn bộ đọc JSON (`security.ts`), nhưng **vẫn** phải qua Origin, marker `X-TeamBoard-Client`, giới hạn tần suất, đăng nhập và CSRF. Một form HTML của trang lạ không gửi được header tự đặt nên không giả mạo được yêu cầu này; test kiểm cả Origin lạ, thiếu marker, thiếu/sai CSRF.
+
+**Chống tệp độc hại**
+- Không tin `Content-Type` do trình duyệt khai: kiểm "chữ ký" đầu tệp (PNG, JPEG, GIF, WebP, `%PDF-`); văn bản phải là UTF-8 hợp lệ, không có byte NUL. SVG và HTML không nằm trong danh sách (có thể chứa script).
+- Tên trên đĩa luôn là UUID do máy chủ sinh, không dùng tên người dùng đặt nên không có path traversal. Tên người dùng đặt chỉ để hiển thị: bỏ đường dẫn (`../`, `C:\`), ký tự điều khiển và `" < > | : * ?`, cắt còn 200 ký tự.
+- Tải về luôn là `Content-Disposition: attachment` (kèm `filename*` UTF-8), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`. Tệp người dùng không bao giờ được chạy trong trang trên origin của ứng dụng.
+- Giới hạn 5 MiB do `express.raw` chặn khi đang đọc (413 `BODY_TOO_LARGE`), không đọc hết rồi mới từ chối.
+
+**Dữ liệu.** Bảng `task_attachments` (migration 0009): metadata, CHECK độ dài tên và kích thước, xóa mềm. Nội dung nằm ở thư mục `UPLOAD_DIR` (mặc định `uploads/`, gitignore; E2E dùng `uploads-e2e/`, test backend dùng thư mục tạm).
+
+**Chống đua và mồ côi.** Kiểm số lượng và chèn nằm trong cùng transaction đã khóa nhóm: 10 yêu cầu song song khi còn 5 chỗ chỉ thành công đúng 5. Ghi đĩa trong transaction; nếu transaction lỗi sau khi ghi thì xóa tệp vừa ghi. Xóa: đánh dấu `deleted_at` rồi xóa tệp sau commit (lỗi xóa đĩa không làm hỏng thao tác).
+
+**Giao diện.** Mục "Tệp đính kèm" ở trang chi tiết công việc: danh sách (tên, kích thước, người tải, giờ), liên kết tải về, ô chọn tệp, chặn sớm tệp rỗng/quá 5 MB/sai loại (máy chủ vẫn kiểm lại), xóa có xác nhận, khóa ô chọn khi đủ 20 tệp, ẩn nút theo vai trò và trạng thái lưu trữ.
+
+**Đã kiểm chứng.** Backend 35 test (đủ 6 loại, 8 kiểu tệp xấu, 5 MiB đúng/vượt, làm sạch tên, 20 tệp, đua song song, quyền, lưu trữ, nhóm khác, tệp mất trên đĩa, header tải về, CSRF/Origin); frontend 24 test; E2E 4 kịch bản (tải lên – tải về đúng nội dung – xóa, header tải về, ba vai trò, lưu trữ). Đột biến thử 8 lỗi (bỏ kiểm chữ ký, bỏ giới hạn 20, bỏ quyền xóa, bỏ nosniff ở backend; bỏ chặn kích thước, bỏ quyền nút xóa, bỏ mã hóa tên, sai Content-Type ở frontend), test đều bắt được.
+
+**Giới hạn.** Chưa quét virus; chưa xem trước ảnh (chỉ tải về); tệp lưu trên đĩa của một máy nên khi chạy nhiều máy chủ cần chuyển sang lưu trữ đối tượng (S3...); xóa tệp mồ côi do sự cố giữa chừng (máy chủ chết đúng lúc ghi xong, chưa commit) chưa có công cụ dọn định kỳ.

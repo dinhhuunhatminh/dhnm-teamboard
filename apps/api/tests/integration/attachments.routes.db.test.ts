@@ -39,7 +39,7 @@ describe.skipIf(!testDatabaseUrl)('tệp đính kèm trên PostgreSQL thật', (
     if (opts.csrf !== null) req.set('X-CSRF-Token', opts.csrf ?? who.csrf)
     return req.send(data)
   }
-  const ok = async (who: Actor, t: Team, taskId: string, data = PNG, name = 'anh.png', type = 'image/png') => {
+  const ok = async (who: Actor, t: Team, taskId: string, data: Buffer = PNG, name = 'anh.png', type = 'image/png') => {
     const res = await upload(who, t, taskId, data, { name, type })
     expect(res.status).toBe(201)
     return res.body.data as { id: string }
@@ -76,7 +76,7 @@ describe.skipIf(!testDatabaseUrl)('tệp đính kèm trên PostgreSQL thật', (
     it('chấp nhận đủ 6 loại tệp cho phép (đúng chữ ký)', async () => {
       const t = await team()
       const task = await makeTask(t)
-      const cases: Array<[Buffer, string, string]> = [
+      const cases: Array<[Buffer<ArrayBufferLike>, string, string]> = [
         [PNG, 'image/png', 'a.png'],
         [JPG, 'image/jpeg', 'a.jpg'],
         [GIF, 'image/gif', 'a.gif'],

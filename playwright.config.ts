@@ -51,6 +51,8 @@ export default defineConfig({
         PORT: String(E2E_API_PORT),
         DATABASE_URL: databaseUrl,
         TRUSTED_FRONTEND_ORIGINS: E2E_WEB_ORIGIN,
+        // Tệp đính kèm của E2E nằm riêng, không lẫn với uploads của server dev.
+        UPLOAD_DIR: 'uploads-e2e',
         // E2E đăng ký/đăng nhập nhiều lần từ một IP; nới giới hạn để test không dính 429. Cơ chế giới hạn
         // đã có test riêng ở backend (app.ratelimit.test.ts).
         RATE_LIMIT_AUTH_PER_MINUTE: '1000',

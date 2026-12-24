@@ -24,14 +24,37 @@ Trong `.env` đổi `SITE_ADDRESS` thành tên miền (DNS đã trỏ về máy)
 người dùng gõ, nếu sai mọi thao tác ghi bị từ chối (`ORIGIN_NOT_ALLOWED`). Dùng IP nội bộ thì đặt cả hai biến theo IP
 và chấp nhận chứng chỉ tự ký.
 
-## Cập nhật, xem log, sao lưu
+## Cập nhật, xem log
 
 - Cập nhật: `git pull` rồi chạy lại lệnh `up -d --build`.
 - Log: `docker compose -f deploy/prod/compose.yml --env-file deploy/prod/.env logs -f api`
-- Sao lưu database: `... exec db pg_dump -U teamboard_admin teamboard_prod > backup.sql`
-- Tệp đính kèm nằm ở volume `teamboard-prod_uploads`, phải sao lưu riêng.
 - Dừng: `... down`. **Không** thêm `-v` nếu muốn giữ dữ liệu.
+
+## Sao lưu và khôi phục
+
+Dịch vụ `backup` tự tạo bản sao mỗi 24 giờ (`BACKUP_INTERVAL_HOURS`). Mỗi bản gồm `db-<thời gian>.dump` và
+`uploads-<thời gian>.tar.gz` trong `deploy/prod/backups/`. Mặc định giữ mọi bản; muốn tự xóa bản cũ thì đặt
+`BACKUP_KEEP` thành số bản cần giữ.
+
+Sao lưu ngay (trong Git Bash trên Windows thêm `MSYS_NO_PATHCONV=1` trước lệnh):
+
+```
+docker compose -f deploy/prod/compose.yml --env-file deploy/prod/.env exec backup sh /scripts/backup.sh once
+```
+
+Khôi phục chỉ chạy trên hệ thống còn trống (máy mới, hoặc tên project mới để diễn tập), nên không thể ghi đè nhầm dữ
+liệu đang dùng. `-p teamboard-drill` tạo một bộ volume riêng:
+
+```
+docker compose -p teamboard-drill -f deploy/prod/compose.yml --env-file deploy/prod/.env run restore <thời gian>
+docker compose -p teamboard-drill -f deploy/prod/compose.yml --env-file deploy/prod/.env stop
+```
+
+Diễn tập xong, container và volume của `teamboard-drill` vẫn còn; xóa khi bạn muốn.
+
+Bản sao nằm **cùng máy** với dữ liệu: hỏng ổ đĩa là mất cả hai. Triển khai thật cần chép thư mục `backups` sang nơi
+khác và bảo vệ nó, vì trong đó có email và hash mật khẩu.
 
 ## Giới hạn
 
-Một máy, một bản api (giới hạn tần suất đếm trong RAM, tệp lưu trên đĩa). Chưa có sao lưu tự động, giám sát hay CI/CD.
+Một máy, một bản api (giới hạn tần suất đếm trong RAM, tệp lưu trên đĩa). Chưa có sao lưu ra máy khác, giám sát hay tự động triển khai.

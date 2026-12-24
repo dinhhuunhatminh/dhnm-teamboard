@@ -14,3 +14,5 @@ playwright/.cache/
 # Tệp đính kèm do người dùng tải lên khi chạy dev/test.
 uploads/
 uploads-e2e/
+# Bản sao lưu chứa dữ liệu người dùng.
+deploy/prod/backups/

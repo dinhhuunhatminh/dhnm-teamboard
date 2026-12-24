@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { and, count, desc, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, count, eq, inArray, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
+import { newestFirst } from '../../db/order.js'
 import type { DbExecutor } from '../../db/client.js'
 import {
   invitations,
@@ -66,7 +67,7 @@ export async function listInvitations(
 
   const items = await selectRows(db)
     .where(where)
-    .orderBy(desc(invitations.createdAt), desc(invitations.id))
+    .orderBy(newestFirst(invitations.createdAt), newestFirst(invitations.id))
     .limit(query.limit)
     .offset((query.page - 1) * query.limit)
 

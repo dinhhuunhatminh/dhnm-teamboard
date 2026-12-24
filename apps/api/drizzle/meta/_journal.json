@@ -85,6 +85,13 @@
       "when": 1798048915725,
       "tag": "0011_add_activity_seq",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798094067555,
+      "tag": "0012_add_task_title_trgm",
+      "breakpoints": true
     }
   ]
 }

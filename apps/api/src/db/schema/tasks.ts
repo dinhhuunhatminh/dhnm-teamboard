@@ -63,6 +63,8 @@ export const tasks = pgTable(
       .on(table.workspaceId, table.assigneeUserId)
       .where(sql`${table.assigneeUserId} is not null`),
     // Cột Kanban: thẻ đang hoạt động của một project theo trạng thái và thứ tự.
+    // Tìm theo tiêu đề (ILIKE '%...%'); cần extension pg_trgm, tạo trong migration.
+    index('tasks_title_trgm_idx').using('gin', table.title.op('gin_trgm_ops')),
     index('tasks_board_idx')
       .on(table.workspaceId, table.projectId, table.status, table.position, table.id)
       .where(sql`${table.archivedAt} is null`),

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { and, count, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, count, eq, isNull, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
+import { newestFirst } from '../../db/order.js'
 import type { DbExecutor } from '../../db/client.js'
 import { memberships, notifications, projects, tasks, users, type NotificationType } from '../../db/schema/index.js'
 
@@ -61,7 +62,7 @@ export async function listNotifications(
     .innerJoin(projects, and(eq(projects.id, tasks.projectId), eq(projects.workspaceId, tasks.workspaceId)))
     .innerJoin(actor, eq(actor.id, notifications.actorId))
     .where(where)
-    .orderBy(desc(notifications.createdAt), desc(notifications.id))
+    .orderBy(newestFirst(notifications.createdAt), newestFirst(notifications.id))
     .limit(input.limit)
     .offset((input.page - 1) * input.limit)
   const [totalRow] = await db.select({ total: count() }).from(notifications).where(where)

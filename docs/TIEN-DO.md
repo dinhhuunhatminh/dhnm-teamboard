@@ -159,3 +159,7 @@ Kiểm bổ sung bản build: preview chạy 127.0.0.1:4173, browser render đú
     - Rà soát code tìm ra và đã sửa: (a) log lỗi database in cả tham số SQL (hash token, CSRF token, email) → `describeError`; (b) tệp `.bat` khai là `text/plain` vẫn được nhận → đuôi tên phải khớp loại, bỏ ký tự đảo chiều chữ; (c) gỡ, hạ viewer hoặc rời nhóm bỏ giao việc mà không ghi nhật ký → ghi `assignee_changed`.
     - Số test: backend 705, frontend 315, E2E 86.
     - Chưa xử lý (chấp nhận cho bản học): chưa xác minh email khi đăng ký; giới hạn đăng nhập chỉ theo IP, chưa theo tài khoản; phiên hết hạn chưa được dọn; đổi mật khẩu không xoay token phiên hiện tại; `npm audit` còn cảnh báo ở công cụ phát triển (bản chạy thật: 0).
+
+67. **Sao lưu và đo hiệu năng (2026-12-24).**
+    - Sao lưu: dịch vụ `backup` trong `deploy/prod/compose.yml` (mỗi 24 giờ, mặc định giữ mọi bản), `restore.sh` chỉ khôi phục vào hệ thống trống. Đã diễn tập vào project `teamboard-drill`: số bản ghi khớp, 3/3 tệp đính kèm khớp, lần khôi phục thứ hai bị từ chối.
+    - Hiệu năng (`apps/api/perf/`, 100.000 việc, 500.000 dòng nhật ký): tìm tiêu đề 97 → 6 ms, nhật ký nhóm 80 → 19 ms. Nguyên nhân: `ORDER BY ... DESC` không khớp index `DESC NULLS LAST`, và `ILIKE` thiếu index trigram (migration 0012).

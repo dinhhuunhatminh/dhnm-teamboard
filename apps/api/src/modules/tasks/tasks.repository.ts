@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { and, asc, count, desc, eq, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
+import { newestFirst, oldestFirst } from '../../db/order.js'
 import type { DbExecutor } from '../../db/client.js'
 import { projects, tasks, users, workspaces, type TaskStatus } from '../../db/schema/index.js'
 import { bottomPosition, type ColumnItem } from './tasks.position.js'
@@ -99,8 +100,10 @@ function orderBy(query: ListTasksQuery): SQL[] {
     case 'dueDate':
       // Chưa đặt hạn (NULL) luôn xếp cuối, cả khi tăng lẫn giảm dần.
       return [sql`${tasks.dueDate} ${sql.raw(query.order)} nulls last`, tieBreak]
-    default:
-      return [direction(tasks.createdAt), tieBreak]
+    default: {
+      const by = query.order === 'asc' ? oldestFirst : newestFirst
+      return [by(tasks.createdAt), by(tasks.id)]
+    }
   }
 }
 

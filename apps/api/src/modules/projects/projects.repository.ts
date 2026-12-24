@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { and, count, desc, eq, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
+import { and, count, eq, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm'
+import { newestFirst } from '../../db/order.js'
 import type { DbExecutor } from '../../db/client.js'
 import { projects, users, workspaces } from '../../db/schema/index.js'
 import { escapeLike } from '../workspaces/workspaces.repository.js'
@@ -65,7 +66,7 @@ export async function listProjects(
   const items = await base()
     .where(where)
     // Thứ tự cố định createdAt desc, id desc: id phá hòa để phân trang không trùng/sót dòng.
-    .orderBy(desc(projects.createdAt), desc(projects.id))
+    .orderBy(newestFirst(projects.createdAt), newestFirst(projects.id))
     .limit(query.limit)
     .offset((query.page - 1) * query.limit)
 

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { and, count, desc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
+import { and, count, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm'
+import { newestFirst } from '../../db/order.js'
 import type { DbExecutor } from '../../db/client.js'
 import {
   memberships,
@@ -42,7 +43,7 @@ export async function listWorkspacesForUser(
     .innerJoin(workspaces, eq(workspaces.id, memberships.workspaceId))
     .where(where)
     // Thứ tự cố định createdAt desc, id desc: id phá hòa để phân trang không trùng/sót dòng.
-    .orderBy(desc(workspaces.createdAt), desc(workspaces.id))
+    .orderBy(newestFirst(workspaces.createdAt), newestFirst(workspaces.id))
     .limit(query.limit)
     .offset((query.page - 1) * query.limit)
 

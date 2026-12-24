@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { and, count, desc, eq } from 'drizzle-orm'
+import { and, count, eq } from 'drizzle-orm'
+import { newestFirst } from '../../db/order.js'
 import type { DbExecutor } from '../../db/client.js'
 import { taskActivities, tasks, users } from '../../db/schema/index.js'
 
@@ -46,7 +47,7 @@ async function list(
     .innerJoin(tasks, eq(tasks.id, taskActivities.taskId))
     .innerJoin(users, eq(users.id, taskActivities.actorId))
     .where(where)
-    .orderBy(desc(taskActivities.seq))
+    .orderBy(newestFirst(taskActivities.seq))
     .limit(input.limit)
     .offset((input.page - 1) * input.limit)
   const [totalRow] = await db.select({ total: count() }).from(taskActivities).where(where)

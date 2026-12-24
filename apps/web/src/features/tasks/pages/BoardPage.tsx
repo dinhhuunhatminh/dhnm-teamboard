@@ -85,7 +85,7 @@ export function BoardPage() {
             Về dự án
           </Link>
         </div>
-        <p className="text-sm text-muted-foreground">Nhóm {workspace.data.name}</p>
+        <p className="text-sm text-muted-foreground">{workspace.data.name}</p>
         <h1 id="board-heading" className="text-3xl font-semibold tracking-tight">Bảng: {project.data.name}</h1>
         {!editable && (
           <p role="status" className="rounded-md border bg-muted/50 p-3 text-sm">

@@ -92,7 +92,7 @@ function TaskDetail({ workspace, task }: { workspace: Workspace; task: Task }) {
             Về dự án
           </Link>
         </div>
-        <p className="text-sm text-muted-foreground">Nhóm {workspace.name} · Dự án {task.projectName}</p>
+        <p className="text-sm text-muted-foreground">{workspace.name} · Dự án {task.projectName}</p>
         <div className="flex flex-wrap items-center gap-3">
           <h1 id="task-heading" className="text-3xl font-semibold tracking-tight">{task.title}</h1>
           <span className="inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium">

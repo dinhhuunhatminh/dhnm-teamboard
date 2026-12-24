@@ -45,7 +45,7 @@ export function MyTasksPage() {
         <Link to={`/workspaces/${workspaceId}`} className={cn(buttonVariants({ variant: 'outline' }))}>
           Về nhóm
         </Link>
-        <p className="text-sm text-muted-foreground">Nhóm {workspace.data!.name}</p>
+        <p className="text-sm text-muted-foreground">{workspace.data!.name}</p>
         <h1 id="my-tasks-heading" className="text-3xl font-semibold tracking-tight">Việc của tôi</h1>
       </div>
       <TaskList

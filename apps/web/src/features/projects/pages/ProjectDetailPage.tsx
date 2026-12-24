@@ -95,7 +95,7 @@ function ProjectDetail({
     <section className="space-y-8" aria-labelledby="project-heading">
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">{backLink}</div>
-        <p className="text-sm text-muted-foreground">Nhóm {workspace.name}</p>
+        <p className="text-sm text-muted-foreground">{workspace.name}</p>
         <div className="flex flex-wrap items-center gap-3">
           <h1 id="project-heading" className="text-3xl font-semibold tracking-tight">{project.name}</h1>
           {project.effectiveArchived && <ArchivedBadge />}

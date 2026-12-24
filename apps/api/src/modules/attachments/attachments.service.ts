@@ -3,6 +3,7 @@ import {
   ATTACHMENT_MAX_BYTES,
   ATTACHMENT_MAX_PER_TASK,
   ATTACHMENT_NAME_MAX_LENGTH,
+  hasMatchingExtension,
   isAllowedAttachmentType,
   type AttachmentContentType,
 } from '@teamboard/contracts'
@@ -38,8 +39,13 @@ function assertWritable(workspaceArchived: boolean, task: TaskRow) {
 export function sanitizeFileName(raw: string): string {
   const base = raw.split(/[\\/]/).pop() ?? ''
   // eslint-disable-next-line no-control-regex
-  const cleaned = base.replace(/[\u0000-\u001f\u007f"<>|:*?]/g, '').trim()
-  return Array.from(cleaned).slice(0, ATTACHMENT_NAME_MAX_LENGTH).join('').trim()
+  const cleaned = base.replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069"<>|:*?]/g, '').trim()
+  const chars = Array.from(cleaned)
+  if (chars.length <= ATTACHMENT_NAME_MAX_LENGTH) return cleaned
+  // Cắt phần tên, giữ lại đuôi: đuôi quyết định tệp được mở bằng gì.
+  const dot = cleaned.lastIndexOf('.')
+  const extension = dot > 0 ? Array.from(cleaned.slice(dot)).slice(0, 10) : []
+  return [...chars.slice(0, ATTACHMENT_NAME_MAX_LENGTH - extension.length), ...extension].join('').trim()
 }
 
 export async function listTaskAttachments(
@@ -80,6 +86,7 @@ export function uploadAttachment(
     if (input.data.length > ATTACHMENT_MAX_BYTES) throw new ApiError('BODY_TOO_LARGE')
     const type = input.contentType
     if (!isAllowedAttachmentType(type)) throw new ApiError('ATTACHMENT_TYPE_NOT_ALLOWED')
+    if (!hasMatchingExtension(type as AttachmentContentType, fileName)) throw new ApiError('ATTACHMENT_INVALID')
     if (!matchesDeclaredType(type as AttachmentContentType, input.data)) throw new ApiError('ATTACHMENT_INVALID')
     if ((await countActive(tx, task.id)) >= ATTACHMENT_MAX_PER_TASK) throw new ApiError('ATTACHMENT_LIMIT_REACHED')
 

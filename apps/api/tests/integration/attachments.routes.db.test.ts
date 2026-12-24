@@ -173,10 +173,32 @@ describe.skipIf(!testDatabaseUrl)('tệp đính kèm trên PostgreSQL thật', (
       expect(windows.body.data.fileName).toBe('anh.png')
       const long = await upload(t.owner, t, task.id, PNG, { name: `${'a'.repeat(300)}.png` })
       expect(Array.from(long.body.data.fileName)).toHaveLength(200)
+      expect(long.body.data.fileName.endsWith('.png')).toBe(true)
       expect((await upload(t.owner, t, task.id, PNG, { name: '' })).status).toBe(400)
       expect((await upload(t.owner, t, task.id, PNG, { name: '///' })).status).toBe(400)
       // Tên trên đĩa luôn là UUID, không liên quan tên người dùng đặt.
       for (const file of filesOnDisk()) expect(file).toMatch(/^[0-9a-f-]{36}$/)
+    })
+
+    it.each([
+      ['hoa-don.bat', 'text/plain', Buffer.from('@echo off')],
+      ['chay.exe', 'application/pdf', Buffer.from('%PDF-1.4')],
+      ['khong-duoi', 'image/png', PNG],
+    ])('đuôi tên không khớp loại tệp (%s khai là %s): 400, không lưu gì', async (name, type, data) => {
+      const t = await team()
+      const task = await makeTask(t)
+      const res = await upload(t.owner, t, task.id, data, { name, type })
+      expect(res.status).toBe(400)
+      expect(res.body.error.code).toBe('ATTACHMENT_INVALID')
+      expect(filesOnDisk()).toHaveLength(0)
+    })
+
+    it('tên chứa ký tự đảo chiều chữ bị loại bỏ; đuôi viết hoa vẫn được nhận', async () => {
+      const t = await team()
+      const task = await makeTask(t)
+      const res = await upload(t.owner, t, task.id, PNG, { name: 'anh\u202Egnp.PNG' })
+      expect(res.status).toBe(201)
+      expect(res.body.data.fileName).toBe('anhgnp.PNG')
     })
 
     it('header tên tệp mã hóa sai không làm sập: coi như tên rỗng (400)', async () => {

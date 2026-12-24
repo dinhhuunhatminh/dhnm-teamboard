@@ -182,6 +182,7 @@ describe('tệp đính kèm trong trang chi tiết công việc', () => {
   it.each([
     ['loại không cho phép', new File(['<svg/>'], 'a.svg', { type: 'image/svg+xml' }), /Chỉ đính kèm được/],
     ['không rõ loại', new File(['abc'], 'a.bin', { type: '' }), /Chỉ đính kèm được/],
+    ['đuôi không khớp loại', new File(['x'], 'chay.bat', { type: 'text/plain' }), /không khớp loại tệp/],
     ['tệp rỗng', new File([], 'rong.png', { type: 'image/png' }), /rỗng/],
     ['quá 5 MB', new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'lon.png', { type: 'image/png' }), /lớn hơn 5 MB/],
   ])('chặn ngay ở trình duyệt: %s, không gọi API', async (_label, file, message) => {

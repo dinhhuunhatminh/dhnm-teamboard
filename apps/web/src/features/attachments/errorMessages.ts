@@ -1,4 +1,4 @@
-import { ATTACHMENT_MAX_BYTES, ATTACHMENT_MAX_PER_TASK, isAllowedAttachmentType } from '@teamboard/contracts'
+import { ATTACHMENT_MAX_BYTES, ATTACHMENT_MAX_PER_TASK, hasMatchingExtension, isAllowedAttachmentType } from '@teamboard/contracts'
 import { isApiError, NetworkError, TimeoutError } from '@/lib/api/errors'
 
 export type AttachmentAction = 'load' | 'upload' | 'delete'
@@ -10,6 +10,7 @@ export function checkFileBeforeUpload(file: File): string | null {
   if (file.size === 0) return `Tệp “${file.name}” rỗng nên không thể đính kèm.`
   if (file.size > ATTACHMENT_MAX_BYTES) return `Tệp “${file.name}” lớn hơn ${ATTACHMENT_MAX_BYTES / 1024 / 1024} MB.`
   if (!isAllowedAttachmentType(file.type)) return `Chỉ đính kèm được ${ALLOWED_TYPES_TEXT}.`
+  if (!hasMatchingExtension(file.type, file.name)) return `Đuôi của tệp “${file.name}” không khớp loại tệp.`
   return null
 }
 
@@ -40,7 +41,7 @@ export function describeAttachmentError(error: unknown, action: AttachmentAction
       case 'ATTACHMENT_TYPE_NOT_ALLOWED':
         return `Chỉ đính kèm được ${ALLOWED_TYPES_TEXT}.`
       case 'ATTACHMENT_INVALID':
-        return 'Tệp không hợp lệ: nội dung không khớp loại tệp, tệp rỗng hoặc tên tệp không dùng được.'
+        return 'Tệp không hợp lệ: nội dung hoặc đuôi tên không khớp loại tệp, tệp rỗng hoặc tên tệp không dùng được.'
       case 'ATTACHMENT_LIMIT_REACHED':
         return `Công việc đã có ${ATTACHMENT_MAX_PER_TASK} tệp, hãy xóa bớt trước khi thêm.`
       case 'RATE_LIMITED':

@@ -1,6 +1,6 @@
 # TeamBoard — thiết kế dữ liệu
 
-Phiên bản 0.4: mô hình logic, cột/ràng buộc/index bảy bảng MVP và CSRF token phiên. Nguồn nghiệp vụ: [THIET-KE.md](THIET-KE.md); quy tắc ghi/cạnh tranh ở [TRANSACTION.md](TRANSACTION.md). Chưa phải schema SQL/Drizzle chạy được, chưa áp dụng migration hoặc kiểm chứng database thật.
+Mô hình logic, cột, ràng buộc và index của bảy bảng lõi. Nguồn nghiệp vụ: [THIET-KE.md](THIET-KE.md); quy tắc ghi và cạnh tranh ở [TRANSACTION.md](TRANSACTION.md). Tài liệu viết trước khi code: schema đang chạy là `apps/api/drizzle/`, các bảng thêm sau nằm ở [MO-RONG.md](MO-RONG.md).
 
 ## 1. Bảy bảng trong bản đầu
 
@@ -86,14 +86,9 @@ Muốn xác định nhóm của t-login: task → project p-books → workspace 
 
 Role owner nằm ở memberships theo đặc tả. Không thêm owner_id vào workspaces để tránh hai nguồn sự thật. Mục 6 chọn partial unique index bảo vệ tối đa một owner, kết hợp transaction nghiệp vụ cho ít nhất một owner; ERD không tự bảo đảm điều này.
 
-## 5. Những phần còn lại sau thiết kế cột/index
+## 5. Phạm vi
 
-- Từ điển cột cơ sở/type/PK/FK/null/default/check/index đã có ở mục 6–7, gồm csrf_token của session; còn rà với API query thực tế.
-- Thiết kế cạnh tranh đã có trong TRANSACTION.md; còn triển khai và kiểm chứng trên database thật.
-- API contract đã có trong API.md; kế hoạch seed/migration ở SEED-MIGRATION-KIEM-CHUNG.md. Còn seed script, schema Drizzle và migration chạy được; chưa có test đối chiếu query/index.
-- Comment, attachment, notification và bảng mở rộng chỉ bổ sung khi tới chức năng.
-
-Đã bổ sung bốn bảng đầu ở mục 6, ba bảng còn lại ở mục 7, transaction/phiên/CSRF ở TRANSACTION.md và hợp đồng API ở API.md. Kế hoạch seed/migration/kiểm chứng đã có trong [phần 5](SEED-MIGRATION-KIEM-CHUNG.md); thực hành còn chờ code/database. Chưa đánh dấu hoàn thành toàn chặng 2.
+Mục 6 và 7 là từ điển cột, khóa, ràng buộc và index.
 
 ## 6. Phần 2A — cột và ràng buộc bốn bảng đầu
 
@@ -379,4 +374,4 @@ Index bổ sung: (workspace_id, created_at DESC, id DESC) để quản lý lời
 8. Hai request nhận cùng token chỉ tạo một membership; accepted_by/resolved_at không nửa vời; token không xuất hiện trong log/API list.
 9. List task/việc của tôi loại cha lưu trữ đúng; search dùng tham số; các trang có thứ tự phá hòa.
 
-Đây là kịch bản chưa chạy. Cơ chế đối chiếu từ [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html) và [partial indexes](https://www.postgresql.org/docs/current/indexes-partial.html). Migration/Drizzle và phiên bản triển khai sẽ được kiểm tra sau.
+Cơ chế đối chiếu từ [PostgreSQL constraints](https://www.postgresql.org/docs/current/ddl-constraints.html), [multicolumn indexes](https://www.postgresql.org/docs/current/indexes-multicolumn.html) và [partial indexes](https://www.postgresql.org/docs/current/indexes-partial.html).

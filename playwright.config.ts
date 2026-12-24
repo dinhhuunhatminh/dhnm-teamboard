@@ -9,7 +9,7 @@ import {
 
 // E2E chạy trình duyệt thật qua frontend → backend → database (docs/THIET-KE.md mục 8.5).
 //
-// Theo docs/SEED-MIGRATION-KIEM-CHUNG.md mục 2, E2E dùng backend và database RIÊNG:
+// E2E dùng backend và database RIÊNG:
 //   - database teamboard_e2e_test (global-setup migrate rồi xóa sạch dữ liệu trước mỗi lần chạy),
 //   - backend cổng 3101 và frontend cổng 5174, khác cổng dev (3001/5173) để không đụng server đang dùng.
 // Hai server do Playwright tự bật và tắt; reuseExistingServer = false để không bao giờ gắn nhầm vào server dev.

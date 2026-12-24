@@ -1,8 +1,8 @@
 # TeamBoard — hợp đồng API MVP
 
-Phiên bản thiết kế 0.1, phần 4 chặng 2. Nguồn hành vi: [THIET-KE.md](THIET-KE.md), dữ liệu: [DU-LIEU.md](DU-LIEU.md), transaction/phiên: [TRANSACTION.md](TRANSACTION.md).
+Nguồn hành vi: [THIET-KE.md](THIET-KE.md), dữ liệu: [DU-LIEU.md](DU-LIEU.md), transaction/phiên: [TRANSACTION.md](TRANSACTION.md).
 
-Đây là hợp đồng dự kiến cho frontend/backend, chưa có endpoint được triển khai hoặc test thật. Không thực thi các ví dụ như API đang tồn tại. Khi code, schema Zod và test phải khớp hợp đồng này; thay đổi phải cập nhật tài liệu.
+Hợp đồng giữa frontend và backend cho phần lõi (tài khoản, nhóm, lời mời, dự án, công việc). Các tính năng làm thêm sau đó nằm ở [MO-RONG.md](MO-RONG.md). Thay đổi API phải cập nhật tài liệu.
 
 ## 1. Quy ước chung
 
@@ -336,21 +336,3 @@ Nếu dữ liệu đang version 3 và quyền/cha hợp lệ: trả 200 DTO vers
 | Lỗi mạng/503/500 | Giữ form, thông báo thật; không tự retry mutation nếu chưa xác định kết quả commit |
 
 TanStack Query key tối thiểu có loại dữ liệu, workspaceId/projectId hoặc taskId và mọi filter/page/sort. Query dữ liệu cũ phải cancel/ignore khi đổi nhóm; invalidate không thay backend authorization. Không lưu token vào query key, URL, log hoặc thông báo lỗi.
-
-## 13. Truy vết yêu cầu và kiểm chứng hợp đồng
-
-| Yêu cầu chặng 1 | Nhóm API |
-|---|---|
-| FR-01–02 | Register/login/session/logout |
-| FR-03,12 | Workspace list/create/detail/patch/archive/restore |
-| FR-04 | Invitation list/create/revoke/accept |
-| FR-05–07 | Members/role/delete, transfer-owner, leave |
-| FR-08 | Project list/create/detail/update/archive/restore |
-| FR-09–10 | Task list/create/detail/update/archive/restore và version |
-| FR-11 | Query/meta/whitelist và frontend cache theo nhóm |
-
-Khi triển khai phải có contract test cho 34 cặp method/path đã liệt kê, gồm đối chứng đúng quyền và nhánh lỗi; schema response không lộ field riêng tư. Không chỉ đếm route để coi test đã đầy đủ. Test browser thật cho cookie/CSRF/CORS, test PostgreSQL thật cho constraint/transaction/cạnh tranh theo TRANSACTION.md.
-
-Cần kiểm: unknown body/query bị từ chối; null và field bỏ qua khác nhau; số query/body đúng kiểu; trang rỗng/limit trần; dueDate không lệch ngày; list effective archive; invite pending quá hạn; admin không thay invitation admin qua create; response sai scope không lộ dữ liệu; CSRF không trong cache/log/query; 204 không JSON body; lỗi hạ tầng không giả 401.
-
-Phần 4 hoàn tất ở mức hợp đồng tài liệu. Chưa có OpenAPI/Zod generated contract hoặc test chạy được. Phần 5 ở [SEED-MIGRATION-KIEM-CHUNG.md](SEED-MIGRATION-KIEM-CHUNG.md) đã có kế hoạch seed, migration, dữ liệu cũ, thứ tự triển khai và ma trận kiểm chứng; chưa thực hiện các bước đó.

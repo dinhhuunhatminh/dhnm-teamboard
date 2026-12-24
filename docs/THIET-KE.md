@@ -1,8 +1,6 @@
 # TeamBoard — đặc tả và thiết kế ban đầu
 
-Phiên bản 1.1 — 2026-11-29. Đầu ra chặng 1 của bài 15. Bản 1.1 bổ sung bộ công cụ được người học chốt tại mục 8.5.
-
-Người học đã giao AI hoàn thiện chặng 1 và chọn phương án để tập trung thực hành fullstack. Đây là thiết kế cơ sở do AI chọn trong phạm vi đó, có thể điều chỉnh khi có bằng chứng mới; không có nghĩa người học đã tự xác nhận từng chi tiết. Tài liệu đã hoàn thành; ứng dụng chưa được triển khai hoặc kiểm chứng.
+Phiên bản 1.1. Tài liệu viết trước khi code, ghi mục tiêu và các quyết định ban đầu; "chặng" là các giai đoạn phát triển. Hiện trạng ứng dụng xem [README](../README.md).
 
 ## 1. Mục tiêu và người dùng
 
@@ -215,7 +213,7 @@ teamboard/
   docs/
 ```
 
-Chưa tạo code. Khi khởi tạo dùng npm workspaces, một lockfile. Trước git init kiểm tra repo cha, không tự tạo nested repo; không có repo cha thì dùng repo TeamBoard riêng.
+Dùng npm workspaces, một lockfile.
 
 - Một backend chia module: route/controller dịch HTTP, service chứa nghiệp vụ/transaction, repository truy vấn theo workspace, schema kiểm dữ liệu.
 - Auth quản lý tài khoản/phiên; workspaces quản lý nhóm/chủ sở hữu; memberships quản lý role/lời mời; projects/tasks quản lý công việc.
@@ -249,13 +247,13 @@ Nhận lời mời, chuyển owner, gỡ membership/bỏ assignee phải transac
 
 ### 8.5. Technology stack đã chốt
 
-Người học đã chấp nhận bộ công cụ sau trong cuộc trao đổi ngày 2026-11-29. Đây là quyết định lựa chọn công cụ; chưa cài dependency hoặc xác minh tích hợp thực tế. Đến phần nào sẽ giải thích và thực hành phần đó, không yêu cầu học thuộc trước toàn bộ thư viện.
+Bộ công cụ đã chọn:
 
 | Phần | Công cụ | Vai trò / lý do chọn |
 |---|---|---|
 | Frontend | React + TypeScript | Giao diện theo component và kiểm tra kiểu khi phát triển |
 | CSS | Tailwind CSS | Styling và responsive theo nền tảng người học đã có |
-| Component UI | shadcn/ui | Người học bổ sung ngày 2026-11-30; thêm mã component vào apps/web/src/components/ui để tùy chỉnh trong dự án; khởi đầu new-york, Radix và màu neutral |
+| Component UI | shadcn/ui | Thêm mã component vào apps/web/src/components/ui để tùy chỉnh trong dự án; khởi đầu new-york, Radix và màu neutral |
 | Frontend dev/build | Vite, template React + TypeScript | Dev server và tạo frontend build để proxy phục vụ |
 | Điều hướng | React Router, Declarative mode | BrowserRouter/Routes/Route cho URL và màn hình; dữ liệu API do TanStack Query quản lý |
 | Dữ liệu API/cache | TanStack Query | Query/mutation, loading/error, cache và invalidation sau thay đổi |
@@ -336,11 +334,3 @@ Không sửa Notes API trong chặng này. Không copy .env/mailbox/chứng ch�
 | AC-12 | CSRF mẫu bị chặn, HTML hiển thị như text, lỗi không lộ nội bộ | NFR-04,09 |
 | AC-13 | Luồng chính dùng được trên 360px/1280px và bàn phím; đủ trạng thái UI | NFR-05 |
 | AC-14 | Có số đo tải/response, deploy và restore riêng; ghi giới hạn nếu không đạt | NFR-01,02,03,06,07,08,10 |
-
-## 12. Nghiệm thu chặng 1 và ranh giới tiếp theo
-
-Chặng 1 đã có mục tiêu/phạm vi (1–2), luồng (3), nghiệp vụ (4), quyền (5), màn hình (6), mục tiêu đo được (7), kiến trúc/module/auth (8), lựa chọn/đánh đổi (9), tái sử dụng (10), nghiệm thu (11).
-
-Chặng 2 biến chúng thành ERD, constraint/index, transaction/khóa owner và membership, version, session/CSRF, lời mời, hợp đồng API/lỗi, seed và migration. Đặc biệt kiểm cạnh tranh gỡ membership với tạo/giao task.
-
-Không có điểm thiếu ngăn bắt đầu chặng 2. Bộ công cụ đã chốt tại mục 8.5; phiên bản cụ thể kiểm tra khi khởi tạo. Repository riêng đã được người học tạo và push tài liệu lên GitHub (xem TIEN-DO.md). Cố ý để sau: upload/realtime/email thật, số đo tải và xác minh email trước public. Thay đổi thiết kế phải cập nhật FR/D/AC liên quan và tiến độ.

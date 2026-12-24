@@ -1,6 +1,6 @@
-# Phần 3 — transaction, xử lý đồng thời và phiên trình duyệt
+# TeamBoard — transaction, xử lý đồng thời và phiên trình duyệt
 
-Trạng thái: thiết kế v0.1. Đọc sau [DU-LIEU.md](DU-LIEU.md), dựa trên [THIET-KE.md](THIET-KE.md). Chưa có code, database hoặc test chạy thật. Đây là quy tắc để triển khai và review, không phải SQL script có thể chạy nguyên file.
+Đọc sau [DU-LIEU.md](DU-LIEU.md), dựa trên [THIET-KE.md](THIET-KE.md). Đây là quy tắc để viết và review code, không phải SQL script chạy nguyên file.
 
 ## 1. Cách đọc phần này
 
@@ -220,7 +220,7 @@ Thiết kế TeamBoard kết hợp các lớp sau; đây là lựa chọn ứng 
 
 ## 10. Kịch bản kiểm chứng khi triển khai
 
-Chưa chạy các kiểm tra này. Integration phải dùng PostgreSQL thật trong database test riêng, ít nhất hai connection thật. Dùng barrier/latch để điều khiển request đang giữ/chờ khóa; không chỉ sleep rồi hy vọng có race. Test rollback tiêm lỗi có chủ ý giữa các bước. Browser CSRF/CORS dùng Playwright với frontend/API và origin đối chứng.
+Integration phải dùng PostgreSQL thật trong database test riêng, ít nhất hai connection thật. Dùng barrier/latch để điều khiển request đang giữ/chờ khóa; không chỉ sleep rồi hy vọng có race. Test rollback tiêm lỗi có chủ ý giữa các bước. Browser CSRF/CORS dùng Playwright với frontend/API và origin đối chứng.
 
 | Mã | Kịch bản | Điều cần quan sát |
 |---|---|---|
@@ -240,11 +240,5 @@ Chưa chạy các kiểm tra này. Integration phải dùng PostgreSQL thật tr
 | AUTH-04 | CSRF thiếu/sai/phiên khác | 403, không đổi dữ liệu; token đúng của phiên hiện tại thành công |
 | AUTH-05 | Same-site khác origin và cross-site độc hại | Preflight/policy/cookie thực tế đúng; curl thành công không chứng minh browser đúng |
 | AUTH-06 | Mất response sau commit, frontend retry thủ công | UI không báo chắc thất bại; không tự lặp POST tạo dữ liệu |
-
-## 11. Nghiệm thu phần 3 và bước tiếp theo
-
-Đã có quy tắc transaction/khóa, luồng tạo nhóm/chuyển owner, member/assignee, version/archive, lời mời, login/reload/logout, CSRF và kịch bản kiểm chứng. Đã phân biệt bảo đảm DB, bảo đảm luồng ứng dụng và giới hạn MVP.
-
-Phần 3 hoàn thành ở mức thiết kế tài liệu; người học đã đọc và xác nhận coi phần này hoàn tất. Hợp đồng endpoint/response/error/query chính thức của MVP hiện ở [API.md](API.md); các tên dự kiến ở phần trên được cụ thể hóa bởi API.md, không có nghĩa API đã chạy. Sau đó seed/migration và kiểm chứng ở phần 5. Không coi tài liệu này là ứng dụng đã an toàn hoặc test đã xanh.
 
 Nguồn cơ chế đã đối chiếu: [PostgreSQL locking](https://www.postgresql.org/docs/current/explicit-locking.html), [transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html), [date/time functions — now và clock_timestamp](https://www.postgresql.org/docs/current/functions-datetime.html), [OWASP CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html). Chính sách khóa thô theo workspace và giới hạn retry là quyết định TeamBoard, không phải cấu hình tự động có sẵn của thư viện.

@@ -16,3 +16,9 @@ uploads/
 uploads-e2e/
 # Bản sao lưu chứa dữ liệu người dùng.
 deploy/prod/backups/
+# Ghi chép cá nhân, chỉ giữ trên máy.
+/AGENTS.md
+/docs/CHANG-*.md
+/docs/LO-TRINH.md
+/docs/TIEN-DO.md
+/docs/SEED-MIGRATION-KIEM-CHUNG.md

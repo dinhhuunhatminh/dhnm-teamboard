@@ -1,6 +1,6 @@
 #!/bin/sh
 # Chạy MỘT LẦN khi volume dữ liệu còn trống (cơ chế docker-entrypoint-initdb.d của image postgres).
-# Tạo role ứng dụng quyền hẹp và hai database theo docs/SEED-MIGRATION-KIEM-CHUNG.md mục 2.
+# Tạo role ứng dụng quyền hẹp và hai database (dev, test tích hợp, E2E).
 set -eu
 
 psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d postgres -v app_pw="$TEAMBOARD_APP_PASSWORD" <<'SQL'

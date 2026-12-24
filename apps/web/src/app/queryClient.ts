@@ -21,9 +21,11 @@ export function createAppQueryClient(): QueryClient {
     mutationCache: new MutationCache({ onError: handleError }),
     defaultOptions: {
       // Không tự thử lại mặc định; từng query tự quyết (xem useSession).
-      queries: { retry: false },
+      // networkMode 'always': trình duyệt báo mất mạng thì vẫn gọi và nhận lỗi ngay. Mặc định của thư viện là XẾP HÀNG
+      // rồi tự gửi khi có mạng, khiến nút quay mãi không báo gì và thao tác ghi bắn đi vào lúc người dùng không ngờ.
+      queries: { retry: false, networkMode: 'always' },
       // Không bao giờ tự thử lại thao tác ghi: kết quả có thể đã được áp dụng (docs/TRANSACTION.md mục 2.3).
-      mutations: { retry: false },
+      mutations: { retry: false, networkMode: 'always' },
     },
   })
   return queryClient

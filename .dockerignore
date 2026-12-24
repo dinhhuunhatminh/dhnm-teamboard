@@ -1,0 +1,11 @@
+# Không đưa thư viện cài sẵn, bản build, dữ liệu chạy và bí mật vào image.
+**/node_modules
+**/dist
+**/coverage
+**/uploads
+**/uploads-e2e
+**/.env
+**/.env.*
+.git
+playwright-report
+test-results

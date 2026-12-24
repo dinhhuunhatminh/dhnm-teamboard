@@ -1,0 +1,37 @@
+# Cùng một origin cho giao diện và API: /api chuyển cho Node, còn lại là file tĩnh (docs/THIET-KE.md).
+# SITE_ADDRESS là tên miền thật (Caddy tự xin chứng chỉ công khai) hoặc localhost/IP nội bộ (chứng chỉ tự ký của Caddy).
+{$SITE_ADDRESS:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		-Server
+	}
+
+	handle /api/* {
+		# Giới hạn ở proxy lớn hơn tệp đính kèm 5 MiB một chút; api vẫn kiểm giới hạn chính xác.
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy api:3001
+	}
+
+	# File build có mã băm trong tên: cache lâu; không tồn tại thì 404 (không rơi về index.html).
+	handle /assets/* {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	handle {
+		root * /srv
+		# Chỉ trang giao diện cần CSP này; API tự đặt header riêng cho tệp tải về.
+		header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+		# Đường dẫn của React Router trả về index.html.
+		try_files {path} /index.html
+		file_server
+	}
+}

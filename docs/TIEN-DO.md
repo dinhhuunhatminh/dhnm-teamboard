@@ -145,3 +145,10 @@ Kiểm bổ sung bản build: preview chạy 127.0.0.1:4173, browser render đú
     Số kiểm thực tế sau cùng: backend 696 test, frontend 314 test, E2E 80 test đạt (chạy toàn bộ 4,9 phút). Kiểm bằng đột biến chủ động (cố ý làm hỏng code, test phải đỏ) cho mọi phần; bắt được và đã sửa: quên làm mới cache nhật ký sau khi sửa việc (E2E bắt), tên tệp ở header phải mã hóa, đua giới hạn 20 tệp (10 yêu cầu song song), `exists()` của Drizzle sinh SQL sai khi dùng raw, test dùng đếm toàn cục làm hỏng khi các file chạy song song.
     Không làm (theo THIET-KE.md): thanh toán, chat, subtask, phụ thuộc giữa việc, vai trò tùy biến, dự án riêng tư, xóa vĩnh viễn, xóa tài khoản, quản trị hệ thống. Chưa làm vì cần hạ tầng ngoài: quên mật khẩu/gửi email thật, realtime (SSE/WebSocket), hàng đợi/worker, Redis, đăng nhập Google, lưu tệp trên dịch vụ đối tượng, chống virus.
     Việc tiếp theo gợi ý: (a) push lên GitHub, (b) seed dữ liệu demo cố định (mục 9 cũ), (c) E2E CSRF từ trang lạ và mất mạng, (d) triển khai Caddy (mục 12), (e) realtime nếu muốn đa người cùng xem bảng.
+
+65. **E2E lỗi mạng/CSRF và triển khai Caddy (2026-12-24).**
+    - E2E mới: `csrf.spec.ts` (trang lạ khác cổng nên cookie vẫn được gửi; form và script đều bị chặn; đã phá thử lớp kiểm Origin thì test đỏ) và `network.spec.ts` (mất mạng khi tạo việc, mất phản hồi sau khi đã ghi, kéo thẻ khi mất mạng, lỗi tải rồi thử lại).
+    - Lỗi thật E2E tìm ra: TanStack Query mặc định **xếp hàng** thao tác khi trình duyệt báo mất mạng (nút quay mãi, thao tác tự gửi khi có mạng lại). Sửa bằng `networkMode: 'always'`.
+    - Triển khai: `deploy/prod/` (Dockerfile, Caddyfile, compose, init.sh, smoke.mjs, README). Đã dựng và kiểm trên máy này tại https://localhost:8443 (chứng chỉ tự ký): đăng ký/đăng nhập, cookie `__Host-`, đường dẫn sâu, tải tệp, Origin lạ 403, không lỗi CSP. **Chưa** đưa lên máy chủ thật (cần địa chỉ máy/tên miền).
+    - Dữ liệu demo: thêm trực tiếp vào database dev qua API (dữ liệu bịa, email `.test`); theo yêu cầu người học không làm script seed cố định trong repo.
+    - Tổng E2E: 86 test đạt.

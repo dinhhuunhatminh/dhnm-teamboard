@@ -1,0 +1,2 @@
+*.sh text eol=lf
+deploy/prod/Caddyfile text eol=lf

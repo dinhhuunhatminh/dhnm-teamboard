@@ -1,0 +1,82 @@
+# Bản triển khai: caddy (HTTPS, file tĩnh, proxy) -> api -> db. Chỉ Caddy mở cổng ra ngoài.
+# Chạy từ thư mục teamboard:
+#   docker compose -f deploy/prod/compose.yml --env-file deploy/prod/.env up -d --build
+name: teamboard-prod
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: teamboard_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?thiếu POSTGRES_ADMIN_PASSWORD}
+      POSTGRES_DB: postgres
+      TEAMBOARD_APP_PASSWORD: ${TEAMBOARD_APP_PASSWORD:?thiếu TEAMBOARD_APP_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      # Kiểm qua TCP: trong lúc init, server tạm chỉ nghe unix socket nên chưa được coi là sẵn sàng.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U teamboard_app -d teamboard_prod"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Migration là bước riêng, chạy xong rồi api mới khởi động (server không tự migrate).
+  migrate:
+    build: &api-build
+      context: ../..
+      dockerfile: deploy/prod/Dockerfile
+      target: api
+    command: ["node", "dist/db/migrate-cli.js"]
+    environment:
+      DATABASE_URL: postgres://teamboard_app:${TEAMBOARD_APP_PASSWORD}@db:5432/teamboard_prod
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: *api-build
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://teamboard_app:${TEAMBOARD_APP_PASSWORD}@db:5432/teamboard_prod
+      HOST: 0.0.0.0
+      PORT: "3001"
+      TRUSTED_FRONTEND_ORIGINS: ${PUBLIC_ORIGIN:?thiếu PUBLIC_ORIGIN}
+      # Đúng một lớp proxy (Caddy) đứng trước, nên lấy IP người dùng từ X-Forwarded-For.
+      TRUST_PROXY: "1"
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/prod/Dockerfile
+      target: web
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

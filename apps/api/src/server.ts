@@ -3,6 +3,7 @@ import { createApp } from './app.js'
 import { ConfigError, loadConfig } from './config/env.js'
 import { createDb } from './db/client.js'
 import { createPool } from './db/pool.js'
+import { describeError } from './lib/describe-error.js'
 
 // Chạy từ thư mục apps/api (npm run dev --workspace=@teamboard/api) nên .env nằm ở thư mục hiện tại.
 if (existsSync('.env')) {
@@ -37,7 +38,7 @@ const app = createApp({
         level: 'error',
         msg: 'unhandled',
         requestId,
-        error: error instanceof Error ? error.message : 'unknown',
+        error: describeError(error),
       }),
     ),
 })

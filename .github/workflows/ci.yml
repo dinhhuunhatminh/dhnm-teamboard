@@ -1,0 +1,83 @@
+name: CI
+
+# Mỗi lần push lên main hoặc mở pull request: kiểm kiểu, build, test và E2E trên máy sạch của GitHub.
+# Xem kết quả ở tab Actions của repo.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Push mới hơn thì hủy lượt đang chạy của cùng nhánh, đỡ tốn phút chạy.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # PostgreSQL của CI chỉ sống trong một lượt chạy và dùng "trust" (không mật khẩu), nên không cần secret nào.
+  TEST_DATABASE_URL: postgres://teamboard_app@localhost:5432/teamboard_integration_test
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      db:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.14.0
+          cache: npm
+
+      - run: npm ci
+
+      # Giống deploy/dev-db/init.sh: role ứng dụng quyền hẹp và database riêng cho từng loại test.
+      - name: Tạo role và database test
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U postgres <<'SQL'
+          CREATE ROLE teamboard_app LOGIN;
+          CREATE DATABASE teamboard_integration_test OWNER teamboard_app;
+          CREATE DATABASE teamboard_e2e_test OWNER teamboard_app;
+          SQL
+
+      - name: Build API (gồm kiểm kiểu contracts và api)
+        run: npm run build:api
+
+      - name: Kiểm kiểu và build web
+        run: npm run build:web
+
+      - name: Test frontend
+        run: npm run test:web
+
+      - name: Test backend
+        run: npm run test:api
+
+      - name: Cài trình duyệt cho E2E
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E
+        run: npm run test:e2e
+
+      # Khi đỏ: tải gói này về để xem ảnh, video và trace từng bước.
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7

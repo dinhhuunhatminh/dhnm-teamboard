@@ -13,7 +13,7 @@ export function UserMenu() {
   if (!session.data) return null
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <NotificationBell />
       <Link
         to="/account"

@@ -224,11 +224,11 @@ export async function updateTask(
 // Gỡ thành viên / họ tự rời / hạ xuống viewer: bỏ assignee MỌI task của họ trong nhóm, kể cả task và project đã lưu
 // trữ, và tăng version để form cũ nhận 409 thay vì giao lại cho người đã mất quyền (docs/TRANSACTION.md mục 4).
 // clock_timestamp() là thời điểm thật của câu lệnh, không phải thời điểm bắt đầu transaction.
-export async function unassignTasksOfMember(db: DbExecutor, workspaceId: string, userId: string): Promise<number> {
+export async function unassignTasksOfMember(db: DbExecutor, workspaceId: string, userId: string): Promise<string[]> {
   const rows = await db
     .update(tasks)
     .set({ assigneeUserId: null, version: sql`${tasks.version} + 1`, updatedAt: sql`clock_timestamp()` })
     .where(and(eq(tasks.workspaceId, workspaceId), eq(tasks.assigneeUserId, userId)))
     .returning({ id: tasks.id })
-  return rows.length
+  return rows.map(row => row.id)
 }

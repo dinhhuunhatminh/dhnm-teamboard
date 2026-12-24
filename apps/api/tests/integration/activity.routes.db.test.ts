@@ -64,6 +64,28 @@ describe.skipIf(!testDatabaseUrl)('nhật ký hoạt động trên PostgreSQL th
     expect(JSON.stringify(data)).not.toContain('Mô tả mới')
   })
 
+  it.each(['gỡ khỏi nhóm', 'hạ xuống người xem', 'tự rời nhóm'] as const)(
+    'người được giao bị bỏ giao do %s: nhật ký của việc ghi lại',
+    async how => {
+      const t = await team(['member'])
+      const task = await makeTask(t, { assigneeUserId: t.member.id })
+      const root = `/api/workspaces/${t.workspaceId}`
+      const res =
+        how === 'gỡ khỏi nhóm'
+          ? await send('delete', t.owner, `${root}/members/${t.member.id}`)
+          : how === 'hạ xuống người xem'
+            ? await send('patch', t.owner, `${root}/members/${t.member.id}/role`, { role: 'viewer' })
+            : await send('post', t.member, `${root}/leave`)
+      expect(res.status).toBeLessThan(300)
+      const { data } = await feed(t.owner, t, task.id)
+      expect(data[0]).toMatchObject({
+        type: 'assignee_changed',
+        actor: { email: how === 'tự rời nhóm' ? t.member.email : t.owner.email },
+        details: { from: t.member.email, to: null },
+      })
+    },
+  )
+
   it('gửi lại đúng giá trị cũ: không ghi gì thêm', async () => {
     const t = await team()
     const task = await makeTask(t, { title: 'Giữ nguyên' })

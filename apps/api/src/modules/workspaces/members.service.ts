@@ -9,7 +9,9 @@ import {
   setMemberRole,
   type MemberRow,
 } from './members.repository.js'
+import { recordActivity } from '../activity/activity.service.js'
 import { unassignTasksOfMember } from '../tasks/tasks.repository.js'
+import type { Tx } from '../../db/transaction.js'
 import { withWorkspaceLock } from './workspaces.lock.js'
 import { findWorkspaceForUser } from './workspaces.repository.js'
 
@@ -43,6 +45,13 @@ function canGrant(actor: WorkspaceRole, role: AssignableRole): boolean {
 
 // Thứ tự kiểm lỗi (docs/API.md mục 4): membership của người gọi (404) → quyền quản lý (403) → target có trong nhóm
 // (404, chỉ lộ cho người đã đủ quyền) → nhóm còn hoạt động (409) → luật riêng của target (409/403) → mới ghi.
+// Bỏ giao việc của một người và ghi vào lịch sử từng công việc, để không có việc nào "tự mất người làm".
+async function unassignWithHistory(tx: Tx, workspaceId: string, actorId: string, member: MemberRow): Promise<void> {
+  for (const taskId of await unassignTasksOfMember(tx, workspaceId, member.userId)) {
+    await recordActivity(tx, { workspaceId, taskId, actorId, type: 'assignee_changed', details: { from: member.email, to: null } })
+  }
+}
+
 export function changeMemberRole(
   db: Db,
   input: { userId: string; workspaceId: string; targetUserId: string; role: AssignableRole },
@@ -62,7 +71,7 @@ export function changeMemberRole(
 
     // Hạ xuống viewer: viewer không được nhận việc, nên bỏ assignee mọi task của người đó cùng transaction
     // (docs/TRANSACTION.md mục 4). FK không tự chặn vì vai trò không nằm trong khóa FK. Lên admin/member thì giữ nguyên.
-    if (input.role === 'viewer') await unassignTasksOfMember(tx, input.workspaceId, input.targetUserId)
+    if (input.role === 'viewer') await unassignWithHistory(tx, input.workspaceId, input.userId, target)
     await setMemberRole(tx, input.workspaceId, input.targetUserId, input.role)
     return { ...target, role: input.role }
   })
@@ -86,7 +95,7 @@ export function removeMember(
 
     // Bỏ assignee mọi task của người bị gỡ (kể cả task/project đã lưu trữ) TRƯỚC khi xóa membership: FK RESTRICT
     // sẽ chặn xóa nếu còn sót, và lỗi ở bước sau thì rollback cả hai.
-    await unassignTasksOfMember(tx, input.workspaceId, input.targetUserId)
+    await unassignWithHistory(tx, input.workspaceId, input.userId, target)
     await deleteMembership(tx, input.workspaceId, input.targetUserId)
   })
 }
@@ -95,7 +104,8 @@ export function removeMember(
 export function leaveWorkspace(db: Db, input: { userId: string; workspaceId: string }): Promise<void> {
   return withWorkspaceLock(db, input, async (tx, { role }) => {
     if (role === 'owner') throw new ApiError('OWNER_TRANSFER_REQUIRED')
-    await unassignTasksOfMember(tx, input.workspaceId, input.userId)
+    const self = (await findMember(tx, input.workspaceId, input.userId))!
+    await unassignWithHistory(tx, input.workspaceId, input.userId, self)
     await deleteMembership(tx, input.workspaceId, input.userId)
   })
 }

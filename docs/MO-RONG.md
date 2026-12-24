@@ -98,7 +98,7 @@ Thứ tự lỗi: 404 nhóm/thành viên → 403 vai trò → 404 công việc �
 **Cách tải lên (khác các API trước).** Không dùng multipart, không thêm thư viện: body là **nhị phân thô**, `Content-Type` là loại tệp, tên tệp nằm ở header `X-File-Name` (đã `encodeURIComponent`). Vì vậy route này được miễn bộ đọc JSON (`security.ts`), nhưng **vẫn** phải qua Origin, marker `X-TeamBoard-Client`, giới hạn tần suất, đăng nhập và CSRF. Một form HTML của trang lạ không gửi được header tự đặt nên không giả mạo được yêu cầu này; test kiểm cả Origin lạ, thiếu marker, thiếu/sai CSRF.
 
 **Chống tệp độc hại**
-- Không tin `Content-Type` do trình duyệt khai: kiểm "chữ ký" đầu tệp (PNG, JPEG, GIF, WebP, `%PDF-`); văn bản phải là UTF-8 hợp lệ, không có byte NUL. SVG và HTML không nằm trong danh sách (có thể chứa script).
+- Không tin `Content-Type` do trình duyệt khai: kiểm "chữ ký" đầu tệp (PNG, JPEG, GIF, WebP, `%PDF-`); văn bản phải là UTF-8 hợp lệ, không có byte NUL. Đuôi tên tệp phải khớp loại đã khai (ví dụ `text/plain` chỉ nhận `.txt`, `.log`, `.md`, `.csv`). SVG và HTML không nằm trong danh sách (có thể chứa script).
 - Tên trên đĩa luôn là UUID do máy chủ sinh, không dùng tên người dùng đặt nên không có path traversal. Tên người dùng đặt chỉ để hiển thị: bỏ đường dẫn (`../`, `C:\`), ký tự điều khiển và `" < > | : * ?`, cắt còn 200 ký tự.
 - Tải về luôn là `Content-Disposition: attachment` (kèm `filename*` UTF-8), `X-Content-Type-Options: nosniff`, `Content-Security-Policy: default-src 'none'; sandbox`. Tệp người dùng không bao giờ được chạy trong trang trên origin của ứng dụng.
 - Giới hạn 5 MiB do `express.raw` chặn khi đang đọc (413 `BODY_TOO_LARGE`), không đọc hết rồi mới từ chối.

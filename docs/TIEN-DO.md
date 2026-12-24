@@ -152,3 +152,10 @@ Kiểm bổ sung bản build: preview chạy 127.0.0.1:4173, browser render đú
     - Triển khai: `deploy/prod/` (Dockerfile, Caddyfile, compose, init.sh, smoke.mjs, README). Đã dựng và kiểm trên máy này tại https://localhost:8443 (chứng chỉ tự ký): đăng ký/đăng nhập, cookie `__Host-`, đường dẫn sâu, tải tệp, Origin lạ 403, không lỗi CSP. **Chưa** đưa lên máy chủ thật (cần địa chỉ máy/tên miền).
     - Dữ liệu demo: thêm trực tiếp vào database dev qua API (dữ liệu bịa, email `.test`); theo yêu cầu người học không làm script seed cố định trong repo.
     - Tổng E2E: 86 test đạt.
+
+66. **CI và rà soát bảo mật (2026-12-24).**
+    - CI: `.github/workflows/ci.yml` chạy build, test frontend/backend và E2E mỗi lần push. Đã chạy thử đúng các bước trong container Linux sạch (86 E2E đạt); kết quả trên GitHub xem ở tab Actions.
+    - Lần thử đầu trên Linux có 6 test đỏ: đầu trang không xuống dòng nên tràn ở 360px với font Linux (đã sửa), và tên tệp tiếng Việt thành "download" khi môi trường không đặt locale UTF-8 (chỉ là môi trường).
+    - Rà soát code tìm ra và đã sửa: (a) log lỗi database in cả tham số SQL (hash token, CSRF token, email) → `describeError`; (b) tệp `.bat` khai là `text/plain` vẫn được nhận → đuôi tên phải khớp loại, bỏ ký tự đảo chiều chữ; (c) gỡ, hạ viewer hoặc rời nhóm bỏ giao việc mà không ghi nhật ký → ghi `assignee_changed`.
+    - Số test: backend 705, frontend 315, E2E 86.
+    - Chưa xử lý (chấp nhận cho bản học): chưa xác minh email khi đăng ký; giới hạn đăng nhập chỉ theo IP, chưa theo tài khoản; phiên hết hạn chưa được dọn; đổi mật khẩu không xoay token phiên hiện tại; `npm audit` còn cảnh báo ở công cụ phát triển (bản chạy thật: 0).

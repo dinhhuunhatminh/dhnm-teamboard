@@ -22,3 +22,5 @@ deploy/prod/backups/
 /docs/LO-TRINH.md
 /docs/TIEN-DO.md
 /docs/SEED-MIGRATION-KIEM-CHUNG.md
+
+certs/

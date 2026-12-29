@@ -1,11 +1,12 @@
 name: CI
 
-# Mỗi lần push lên main hoặc mở pull request: kiểm kiểu, build, test và E2E trên máy sạch của GitHub.
-# Xem kết quả ở tab Actions của repo.
+# PR: chạy check và test để có kết quả sớm.
+# Push lên main hoặc bấm chạy tay: chạy thêm E2E.
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,7 +21,68 @@ env:
   TEST_DATABASE_URL: postgres://teamboard_app@localhost:5432/teamboard_integration_test
 
 jobs:
+  # Code có đúng kiểu và build được không?
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.14.0
+          cache: npm
+      - run: npm ci
+
+      - name: Build API (gồm kiểm kiểu contracts và api)
+        run: npm run build:api
+
+      - name: Kiểm kiểu và build web
+        run: npm run build:web
+
+  # Từng phần có chạy đúng logic không?
   test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.14.0
+          cache: npm
+      - run: npm ci
+
+      # Giống deploy/dev-db/init.sh: role ứng dụng quyền hẹp và database riêng cho test.
+      - name: Tạo role và database test
+        id: tao-db
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U postgres <<'SQL'
+          CREATE ROLE teamboard_app LOGIN;
+          CREATE DATABASE teamboard_integration_test OWNER teamboard_app;
+          SQL
+
+      - name: Test frontend
+        run: npm run test:web
+
+      # Frontend lỗi thì vẫn chạy backend, để một lượt thấy đủ lỗi của cả hai.
+      - name: Test backend
+        if: ${{ !cancelled() && steps.tao-db.outcome == 'success' }}
+        run: npm run test:api
+
+  # Người dùng thật có dùng được không? Chậm nên không chạy ở PR.
+  e2e:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -37,34 +99,18 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v7
-
       - uses: actions/setup-node@v7
         with:
           node-version: 24.14.0
           cache: npm
-
       - run: npm ci
 
-      # Giống deploy/dev-db/init.sh: role ứng dụng quyền hẹp và database riêng cho từng loại test.
-      - name: Tạo role và database test
+      - name: Tạo role và database E2E
         run: |
           psql -v ON_ERROR_STOP=1 -h localhost -U postgres <<'SQL'
           CREATE ROLE teamboard_app LOGIN;
-          CREATE DATABASE teamboard_integration_test OWNER teamboard_app;
           CREATE DATABASE teamboard_e2e_test OWNER teamboard_app;
           SQL
-
-      - name: Build API (gồm kiểm kiểu contracts và api)
-        run: npm run build:api
-
-      - name: Kiểm kiểu và build web
-        run: npm run build:web
-
-      - name: Test frontend
-        run: npm run test:web
-
-      - name: Test backend
-        run: npm run test:api
 
       - name: Cài trình duyệt cho E2E
         run: npx playwright install --with-deps chromium

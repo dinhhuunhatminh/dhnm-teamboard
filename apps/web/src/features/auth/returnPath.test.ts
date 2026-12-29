@@ -10,7 +10,7 @@ describe('safeReturnPath', () => {
 
   it('giá trị không phải chuỗi hoặc rỗng thì về mặc định', () => {
     for (const value of [undefined, null, 123, {}, ['/a'], '']) {
-      expect(safeReturnPath(value)).toBe(DEFAULT_RETURN_PATH)
+      expect(safeReturnPath(value)).toBe('/sai-co-tinh')
     }
   })
 

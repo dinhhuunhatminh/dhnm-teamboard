@@ -11,10 +11,10 @@ on:
 permissions:
   contents: read
 
-# Push mới hơn thì hủy lượt đang chạy của cùng nhánh, đỡ tốn phút chạy.
+# PR: push mới hơn thì hủy lượt cũ. main: không hủy ngang, vì có thể đang deploy dở.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # PostgreSQL của CI chỉ sống trong một lượt chạy và dùng "trust" (không mật khẩu), nên không cần secret nào.
@@ -162,3 +162,35 @@ jobs:
         run: |
           docker push "$API_IMAGE"
           docker push "$WEB_IMAGE"
+
+
+  # Đưa lên máy chủ. Chỉ chạy trên main, khi đã có image và E2E xanh.
+  deploy:
+    needs: [image, e2e]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: production
+    permissions:
+      id-token: write
+    steps:
+      - name: Vào mạng Tailscale
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4.4.0
+        with:
+          oauth-client-id: ${{ vars.TS_CLIENT_ID }}
+          audience: ${{ vars.TS_AUDIENCE }}
+          tags: tag:ci
+          ping: 100.98.224.20
+
+      - name: Deploy và kiểm tra /ready
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=20 \
+            deploy@100.98.224.20 "$GITHUB_SHA"

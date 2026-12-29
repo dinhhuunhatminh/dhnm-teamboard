@@ -127,3 +127,38 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+
+  
+  # Đóng gói được không? PR chỉ build thử, main thì đẩy lên GHCR.
+  image:
+    needs: [check, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      API_IMAGE: ghcr.io/${{ github.repository_owner }}/teamboard-api:${{ github.sha }}
+      WEB_IMAGE: ghcr.io/${{ github.repository_owner }}/teamboard-web:${{ github.sha }}
+      # Nhãn này nối image với repo trên GitHub.
+      SOURCE_LABEL: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build image API
+        run: docker build -f Dockerfile.api -t "$API_IMAGE" --label "$SOURCE_LABEL" .
+
+      - name: Build image web
+        run: docker build -f Dockerfile.web -t "$WEB_IMAGE" --label "$SOURCE_LABEL" .
+
+      - name: Đăng nhập GHCR
+        if: github.ref == 'refs/heads/main'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GHCR_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Đẩy hai image lên GHCR
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker push "$API_IMAGE"
+          docker push "$WEB_IMAGE"

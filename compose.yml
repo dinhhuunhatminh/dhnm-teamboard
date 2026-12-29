@@ -1,0 +1,68 @@
+name: teamboard
+
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: teamboard_admin
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?}
+      POSTGRES_DB: postgres
+      TEAMBOARD_APP_PASSWORD: ${TEAMBOARD_APP_PASSWORD:?}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./init-db.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U teamboard_app -d teamboard_prod"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: &api-build                  # MỚI
+      context: .
+      dockerfile: Dockerfile.api
+    command: ["node", "dist/db/migrate-cli.js"]
+    environment:
+      DATABASE_URL: postgres://teamboard_app:${TEAMBOARD_APP_PASSWORD}@db:5432/teamboard_prod
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    build: *api-build                  # MỚI
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://teamboard_app:${TEAMBOARD_APP_PASSWORD}@db:5432/teamboard_prod
+      HOST: 0.0.0.0
+      PORT: "3001"
+      TRUSTED_FRONTEND_ORIGINS: ${PUBLIC_ORIGIN:?}
+      TRUST_PROXY: "1"
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:                       # MỚI
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:                             # MỚI
+      context: .
+      dockerfile: Dockerfile.web
+    restart: unless-stopped
+    ports:
+      - "8443:443"
+    volumes:
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      api:
+        condition: service_healthy     # MỚI
+
+volumes:
+  pgdata:
+  uploads:
